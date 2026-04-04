@@ -48,4 +48,18 @@ Block[{$directory, $libSrcs, $libSrcDir, $libDir, $linkerOptions},
 ];
 
 
+version = "1.1.3";
+targetDir = FileNameJoin[{$HomeDirectory, "Downloads", "duckdb_c_lib"}];
+url = "https://github.com" <> version <> "/libduckdb-osx-universal.zip";
+
+If[!FileExistsQ[targetDir], CreateDirectory[targetDir]];
+
+zipFile = URLDownload[url, CreateTemporaryFile[]];
+
+If[FileExistsQ[zipFile],
+  ExtractArchive[zipFile, targetDir];
+  FileNames["*", targetDir],
+
+];
+
 build["duckdblink"];
