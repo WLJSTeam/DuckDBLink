@@ -10,20 +10,20 @@ $directory = DirectoryName[If[$InputFileName == "", NotebookFileName[], $InputFi
 $librariesDirectory = FileNameJoin[{$directory, "Libraries"}];
 
 
-$windowsURL = 
+$windowsURL =
 "https://install.duckdb.org/v1.5.1/libduckdb-windows-amd64.zip";
 
 
-If[Length[FileNames["*.dll", {$librariesDirectory}]] == 0, 
-    $duckDbArchive = 
+If[Length[FileNames["*.dll", {$librariesDirectory}]] == 0,
+    $duckDbArchive =
     URLDownload[
-        $windowsURL, 
+        $windowsURL,
         FileNameJoin[{$directory, "libduckdb.zip"}]
     ];
 
     $duckDbFiles = ExtractArchive[
-        $duckDbArchive, 
-        $librariesDirectory, 
+        $duckDbArchive,
+        $librariesDirectory,
         OverwriteTarget -> True
     ];
 
@@ -40,7 +40,7 @@ $sourceFiles = FileNames["*.c", {$sourceDirectory}];
 $librariesDirectory = FileNameJoin[{$directory, "Libraries"}];
 
 
-$libraries = Map[FileNameTake] @ FileNames["*.dll", {$librariesDirectory}];
+$libraries = Map[FileNameTake] @ FileNames["*.lib", {$librariesDirectory}];
 
 
 $libraryResourcesDirectory = FileNameJoin[{$directory, "LibraryResources"}];
@@ -66,7 +66,7 @@ Block[{},
         "ShellCommandFunction" -> Print,
         "ShellOutputFunction" -> Print,
         "SystemCompileOptions" -> "/Ox /GL",
-        "LinkerOptions" -> {"-rpath", "@loader_path/"},
+        "LinkerOptions" -> {(*"-rpath", "@loader_path/"*)},
         "IncludeDirectories" -> {$librariesDirectory},
         "LibraryDirectories" -> {$librariesDirectory},
         "Libraries" -> $libraries

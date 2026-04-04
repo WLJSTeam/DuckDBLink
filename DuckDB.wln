@@ -1,0 +1,54 @@
+<|"Notebook" -> <|"Controller" -> "99adb70f-88f5-45e2-99e7-781d691c1533", 
+   "FocusedCell" -> CoffeeLiqueur`Notebook`Cells`CellObj[
+     CoffeeLiqueur`Notebook`Cells`CellObj`$363], "FocusedCellSelection" -> 
+    {72, 71}, "MessangerChannel" -> Messanger, 
+   "ModalsChannel" -> "291d9157-88a6-422d-9d31-4bce9d901d0c", 
+   "Objects" -> <||>, "Path" -> 
+    "C:\\Users\\Kirill\\Projects\\DuckDBLink\\DuckDB.wln", 
+   "PublicFields" -> {"Properties"}, "Symbols" -> <||>, 
+   "TOC" -> {CoffeeLiqueur`Extensions`TOC`Private`heading[1, "DUCKDB", 
+      CoffeeLiqueur`Notebook`Cells`CellObj[
+       CoffeeLiqueur`Notebook`Cells`CellObj`$347]], 
+     CoffeeLiqueur`Extensions`TOC`Private`heading[2, "libs", 
+      CoffeeLiqueur`Notebook`Cells`CellObj[
+       CoffeeLiqueur`Notebook`Cells`CellObj`$352]]}|>, 
+ "Cells" -> {<|"Data" -> ".md\n# DUCKDB", "Display" -> "codemirror", 
+    "Hash" -> "f520c070-2cb8-45c3-b994-932d14236c8b", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <|"Hidden" -> True|>, 
+    "PublicFields" -> {"Properties"}, "State" -> "Idle", "Type" -> "Input", 
+    "UID" -> Null, "Notebook" -> "df49c384-ddae-43a5-ad2e-bf5c64f58c7c"|>, 
+   <|"Data" -> "# DUCKDB", "Display" -> "markdown", 
+    "Hash" -> "4955bcc3-97c3-40a7-88bb-fc7eb0baa511", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Output", "UID" -> Null, 
+    "Notebook" -> "df49c384-ddae-43a5-ad2e-bf5c64f58c7c"|>, 
+   <|"Data" -> ".md\n## libs", "Display" -> "codemirror", 
+    "Hash" -> "f91b5896-0b95-40e4-ae53-1454844f7f83", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <|"Hidden" -> True|>, 
+    "PublicFields" -> {"Properties"}, "State" -> "Idle", "Type" -> "Input", 
+    "UID" -> Null, "Notebook" -> "df49c384-ddae-43a5-ad2e-bf5c64f58c7c"|>, 
+   <|"Data" -> "## libs", "Display" -> "markdown", 
+    "Hash" -> "81fed311-27f4-454b-8b99-128a05827af7", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Output", "UID" -> Null, 
+    "Notebook" -> "df49c384-ddae-43a5-ad2e-bf5c64f58c7c"|>, 
+   <|"Data" -> "lib = FileNameJoin[{Directory[], \"LibraryResources\", \
+\"Windows-x86-64-v8\", \"duckdblink.dll\"}]", "Display" -> "codemirror", 
+    "Hash" -> "5208d74c-b9eb-4f96-9520-5c2ae340c87b", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Input", "UID" -> Null, 
+    "Notebook" -> "df49c384-ddae-43a5-ad2e-bf5c64f58c7c"|>, 
+   <|"Data" -> "\"C:\\\\Users\\\\Kirill\\\\Projects\\\\DuckDBLink\\\\LibraryR\
+esources\\\\Windows-x86-64-v8\\\\duckdblink.dll\"", 
+    "Display" -> "codemirror", "Hash" -> 
+     "a8505435-dda8-47b5-ab94-19f51a666646", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Output", "UID" -> Null, 
+    "Notebook" -> "df49c384-ddae-43a5-ad2e-bf5c64f58c7c"|>, 
+   <|"Data" -> "duckDbOpen = LibraryFunctionLoad[lib, \"duckDbOpen\", \
+{String}, Integer];", "Display" -> "codemirror", 
+    "Hash" -> "776826dd-94b3-4fcf-be2b-f2186027a5bf", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Input", "UID" -> Null, 
+    "Notebook" -> "df49c384-ddae-43a5-ad2e-bf5c64f58c7c"|>}, 
+ "serializer" -> "jsfn4"|>
