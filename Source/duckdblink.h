@@ -1,0 +1,28 @@
+#ifndef DUCKDBLINK_H
+#define DUCKDBLINK_H
+
+#include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <time.h>
+
+#include "duckdb.h"
+
+#include "WolframLibrary.h"
+#include "WolframIOLibraryFunctions.h"
+#include "WolframNumericArrayLibrary.h"
+#include "WolframCompileLibrary.h"
+#include "WolframRawArrayLibrary.h"
+#include "WolframImageLibrary.h"
+#include "WolframTabularColumnLibrary.h"
+
+DLLEXPORT int duckDbOpen(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res);
+
+DLLEXPORT int duckDbConnect(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res);
+
+DLLEXPORT int duckDbQuery(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
+
+#endif
