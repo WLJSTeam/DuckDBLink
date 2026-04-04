@@ -1,0 +1,10 @@
+/build
+/.vscode
+/LibraryResources
+/Libraries
+.DS_Store
+*.exe
+*.dll
+*.lib
+*.dylib
+*.so
