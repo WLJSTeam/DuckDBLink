@@ -4,62 +4,74 @@ Get["CCompilerDriver`"];
 Get["LibraryLink`"];
 
 
-$libraryLinkVersion =
-LibraryVersionInformation[FindLibrary["demo"]]["WolframLibraryVersion"];
+$directory = DirectoryName[If[$InputFileName == "", NotebookFileName[], $InputFileName], 1];
+
+
+$librariesDirectory = FileNameJoin[{$directory, "Libraries"}];
+
+
+$windowsURL = 
+"https://install.duckdb.org/v1.5.1/libduckdb-windows-amd64.zip";
+
+
+If[Length[FileNames["*.dll", {$librariesDirectory}]] == 0, 
+    $duckDbArchive = 
+    URLDownload[
+        $windowsURL, 
+        FileNameJoin[{$directory, "libduckdb.zip"}]
+    ];
+
+    $duckDbFiles = ExtractArchive[
+        $duckDbArchive, 
+        $librariesDirectory, 
+        OverwriteTarget -> True
+    ];
+
+    DeleteFile[$duckDbArchive];
+];
+
+
+$sourceDirectory = FileNameJoin[{$directory, "Source"}];
+
+
+$sourceFiles = FileNames["*.c", {$sourceDirectory}];
+
+
+$librariesDirectory = FileNameJoin[{$directory, "Libraries"}];
+
+
+$libraries = Map[FileNameTake] @ FileNames["*.dll", {$librariesDirectory}];
+
+
+$libraryResourcesDirectory = FileNameJoin[{$directory, "LibraryResources"}];
+
+
+$libraryLinkVersion = LibraryVersionInformation[FindLibrary["demo"]]["WolframLibraryVersion"];
+
+
+$targetDirectory = FileNameJoin[{
+    $libraryResourcesDirectory,
+    $SystemID <> "-v" <> ToString[$libraryLinkVersion]
+}];
 
 
 build[lib_String, prot_: Automatic] :=
-Block[{$directory, $libSrcs, $libSrcDir, $libDir, $linkerOptions},
-    $directory = DirectoryName[If[$InputFileName == "",
-        NotebookFileName[],
-        $InputFileName
-    ], 1];
+Block[{},
+    If[!FileExistsQ[$targetDirectory], CreateDirectory[$targetDirectory]];
 
-    $libSrcDir = FileNameJoin[{$directory, "Source"}];
-
-    $libSrcs = FileNames["*.c", {$libSrcDir}];
-
-    $libDir = FileNameJoin[{
-        $directory,
-        "LibraryResources",
-        $SystemID <> "-v" <> ToString[$libraryLinkVersion]
-    }];
-
-    $libs = FileNames["*.*", {FileNameJoin[{$directory, "Libraries"}]}];
-
-    $refDir = FileNameJoin[{$directory, "Libraries"}];
-
-    $refs = FileNames["*.*", {$refDir}];
-
-    If[!FileExistsQ[$libDir], CreateDirectory[]];
-
-    CreateLibrary @@ {$libSrcs, lib,
-        "TargetDirectory" -> $libDir,
+    CreateLibrary @@ {$sourceFiles, lib,
+        "TargetDirectory" -> $targetDirectory,
         "Debug" -> True,
         If[prot === Automatic, Nothing, "TransferProtocolLibrary" -> "WSTP"],
         "ShellCommandFunction" -> Print,
         "ShellOutputFunction" -> Print,
         "SystemCompileOptions" -> "/Ox /GL",
         "LinkerOptions" -> {"-rpath", "@loader_path/"},
-        "IncludeDirectories" -> {$libSrcDir},
-        "LibraryDirectories" -> {$refDir},
-        "Libraries" -> $refs
+        "IncludeDirectories" -> {$librariesDirectory},
+        "LibraryDirectories" -> {$librariesDirectory},
+        "Libraries" -> $libraries
     }
 ];
 
 
-version = "1.1.3";
-targetDir = FileNameJoin[{$HomeDirectory, "Downloads", "duckdb_c_lib"}];
-url = "https://github.com" <> version <> "/libduckdb-osx-universal.zip";
-
-If[!FileExistsQ[targetDir], CreateDirectory[targetDir]];
-
-zipFile = URLDownload[url, CreateTemporaryFile[]];
-
-If[FileExistsQ[zipFile],
-  ExtractArchive[zipFile, targetDir];
-  FileNames["*", targetDir],
-
-];
-
-build["duckdblink"];
+build["duckdblink", "WSTP"];
