@@ -25,4 +25,4 @@ $library = FileNameJoin[{$targetDirectory, "duckdblink.dylib"}];
 test = LibraryFunctionLoad[$library, "test", {LibraryDataType[TabularColumn]}, LibraryDataType[TabularColumn]];
 
 
-Print[test[TabularColumn[{1, 2, 3, 4}, "Integer64"]]]
+Print[test[TabularColumn[{"string1", "string2"}]]]

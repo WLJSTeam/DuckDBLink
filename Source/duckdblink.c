@@ -63,13 +63,23 @@ DLLEXPORT int duckDbQuery(WolframLibraryData libData, mint Argc, MArgument* Args
     return LIBRARY_NO_ERROR;
 }
 
+//Print[test[TabularColumn[{"foo", "bar", "fizz", "buzz"}]]]
 DLLEXPORT int test(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
 
     TabularColumn column = MArgument_getTabularColumn(Args[0]);
 
     printf("TEST!\n");
 
-    MArgument_setTabularColumn(Res, column);
+    TabularColumn col;
+    //libData->tabularColumnLibraryFunctions->TabularColumn_newString(len?, joinedString?, positions?, indexes?, &col);
+
+    MNumericArray indexes;
+    mint len[1] = {0};
+    libData->numericarrayLibraryFunctions->MNumericArray_new(MNumericArray_Type_UBit64, 1, len, &indexes);
+    mint positions[4] = {0, 1, 2, 3};
+    libData->tabularColumnLibraryFunctions->TabularColumn_newString(3, "abc", positions, indexes, &col);
+
+    MArgument_setTabularColumn(Res, col);
 
     return LIBRARY_NO_ERROR;
 }
