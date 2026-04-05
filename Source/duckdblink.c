@@ -70,12 +70,15 @@ DLLEXPORT int test(WolframLibraryData libData, mint Argc, MArgument* Args, MArgu
 
     printf("TEST!\n");
 
+    MNumericArray mask;
+    //libData->numericarrayLibraryFunctions->MNumericArray_new(MNumericArray_Type_Bit64, 1, &len, &mask);
+    //uint8_t *maskBytes = libData->numericarrayLibraryFunctions->MNumericArray_getData(mask);
+    //maskBytes[0] = 0b11111;
+
+    mint pos[4] = {0, 1, 2, 3};
+
     TabularColumn col;
-    MNumericArray indexes;
-    mint positions[4] = {0, 1, 2, 3};
-    libData->tabularColumnLibraryFunctions->TabularColumn_newString(3, "abc", positions, indexes, &col);
-
+    libData->tabularColumnLibraryFunctions->TabularColumn_newString(3, "abcd", pos, mask, &col);
     MArgument_setTabularColumn(Res, col);
-
     return LIBRARY_NO_ERROR;
 }
