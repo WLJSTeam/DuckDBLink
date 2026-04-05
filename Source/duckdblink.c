@@ -25,7 +25,7 @@ DLLEXPORT int duckDbOpen(WolframLibraryData libData, mint Argc, MArgument* Args,
 
     libData->UTF8String_disown(path);
 
-    uintptr_t dbptr = (mint)(uintptr_t)db;
+    mint dbptr = (mint)(uintptr_t)db;
     MArgument_setInteger(Res, dbptr);
     return LIBRARY_NO_ERROR;
 }
@@ -40,7 +40,7 @@ DLLEXPORT int duckDbConnect(WolframLibraryData libData, mint Argc, MArgument* Ar
         return LIBRARY_FUNCTION_ERROR;
     }
 
-    uintptr_t connptr = (mint)(uintptr_t)conn;
+    mint connptr = (mint)(uintptr_t)conn;
     MArgument_setInteger(Res, connptr);
     return LIBRARY_NO_ERROR;
 }
@@ -57,17 +57,19 @@ DLLEXPORT int duckDbQuery(WolframLibraryData libData, mint Argc, MArgument* Args
         return LIBRARY_FUNCTION_ERROR;
     }
 
-    mint len = 4;
+    mint resptr = (mint)(uintptr_t)&result;
 
-    MNumericArray array;
-    libData->numericarrayLibraryFunctions->MNumericArray_new(MNumericArray_Type_UBit64, 1, &len, &array);
+    MArgument_setInteger(Res, resptr);
+    return LIBRARY_NO_ERROR;
+}
 
-    TabularColumn column;
-    libData->tabularColumnLibraryFunctions->TabularColumn_newString(MType_TabularColumn, "test", &len, array, &column);
+DLLEXPORT int test(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
 
-    duckdb_destroy_result(&result);
-    libData->UTF8String_disown(sql);
+    TabularColumn column = MArgument_getTabularColumn(Args[0]);
+
+    printf("TEST!\n");
 
     MArgument_setTabularColumn(Res, column);
+
     return LIBRARY_NO_ERROR;
 }

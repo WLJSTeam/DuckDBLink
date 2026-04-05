@@ -10,15 +10,21 @@ $directory = DirectoryName[If[$InputFileName == "", NotebookFileName[], $InputFi
 $librariesDirectory = FileNameJoin[{$directory, "Libraries"}];
 
 
-$windowsURL =
-"https://install.duckdb.org/v1.5.1/libduckdb-windows-amd64.zip";
+$downloadURL = Switch[$OperatingSystem,
+    "Windows",
+        "https://install.duckdb.org/v1.5.1/libduckdb-windows-amd64.zip",
+    "Unix",
+        "",
+    "MacOSX",
+        "https://install.duckdb.org/v1.5.1/libduckdb-osx-universal.zip"
+];
 
 
-If[Length[FileNames["*.dll", {$librariesDirectory}]] == 0,
+If[Length[FileNames[{"*.dll", "*.lib", "*.dylib"}, {$librariesDirectory}]] == 0,
     $duckDbArchive =
     URLDownload[
-        $windowsURL,
-        FileNameJoin[{$directory, "libduckdb.zip"}]
+        $downloadURL,
+        FileNameJoin[{$directory, "duckdb.zip"}]
     ];
 
     $duckDbFiles = ExtractArchive[
@@ -37,10 +43,21 @@ $sourceDirectory = FileNameJoin[{$directory, "Source"}];
 $sourceFiles = FileNames["*.c", {$sourceDirectory}];
 
 
-$librariesDirectory = FileNameJoin[{$directory, "Libraries"}];
+$libraries = FileNames["*.*", {$librariesDirectory}];
 
 
-$libraries = Map[FileNameTake] @ FileNames["*.lib", {$librariesDirectory}];
+$libraryNames =
+Select[
+    StringMatchQ[#, Switch[$OperatingSystem,
+        "Windows",
+            __ ~~ ".lib",
+        "MacOSX",
+            __ ~~ ".dylib",
+        "Unix",
+            __ ~~ ".so"
+    ]]&
+] @
+$libraries;
 
 
 $libraryResourcesDirectory = FileNameJoin[{$directory, "LibraryResources"}];
@@ -55,23 +72,33 @@ $targetDirectory = FileNameJoin[{
 }];
 
 
-build[lib_String, prot_: Automatic] :=
-Block[{},
-    If[!FileExistsQ[$targetDirectory], CreateDirectory[$targetDirectory]];
+If[!FileExistsQ[$targetDirectory], CreateDirectory[$targetDirectory]];
 
-    CreateLibrary @@ {$sourceFiles, lib,
-        "TargetDirectory" -> $targetDirectory,
-        "Debug" -> True,
-        If[prot === Automatic, Nothing, "TransferProtocolLibrary" -> "WSTP"],
-        "ShellCommandFunction" -> Print,
-        "ShellOutputFunction" -> Print,
-        "SystemCompileOptions" -> "/Ox /GL",
-        "LinkerOptions" -> {(*"-rpath", "@loader_path/"*)},
-        "IncludeDirectories" -> {$librariesDirectory},
-        "LibraryDirectories" -> {$librariesDirectory},
-        "Libraries" -> $libraries
-    }
-];
+
+Map[DeleteFile] @
+Select[Not[DirectoryQ[#]]&] @
+FileNames["*", {$targetDirectory}];
+
+
+Map[CopyFile[
+    #,
+    FileNameJoin[{$targetDirectory, FileNameTake[#]}]
+]&] @ $libraries;
+
+
+build[lib_String, prot_: Automatic] :=
+CreateLibrary @@ {$sourceFiles, lib,
+    "TargetDirectory" -> $targetDirectory,
+    "Debug" -> True,
+    If[prot === Automatic, Nothing, "TransferProtocolLibrary" -> "WSTP"],
+    "ShellCommandFunction" -> Print,
+    "ShellOutputFunction" -> Print,
+    "SystemCompileOptions" -> "/Ox /GL",
+    "LinkerOptions" -> If[$OperatingSystem === "MacOSX", {"-rpath", "@loader_path/"}, {}],
+    "IncludeDirectories" -> {$librariesDirectory, $sourceDirectory},
+    "LibraryDirectories" -> {$targetDirectory},
+    "Libraries" -> $libraryNames
+};
 
 
 build["duckdblink", "WSTP"];
