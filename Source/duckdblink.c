@@ -71,11 +71,7 @@ DLLEXPORT int test(WolframLibraryData libData, mint Argc, MArgument* Args, MArgu
     printf("TEST!\n");
 
     TabularColumn col;
-    //libData->tabularColumnLibraryFunctions->TabularColumn_newString(len?, joinedString?, positions?, indexes?, &col);
-
     MNumericArray indexes;
-    mint len[1] = {0};
-    libData->numericarrayLibraryFunctions->MNumericArray_new(MNumericArray_Type_UBit64, 1, len, &indexes);
     mint positions[4] = {0, 1, 2, 3};
     libData->tabularColumnLibraryFunctions->TabularColumn_newString(3, "abc", positions, indexes, &col);
 
