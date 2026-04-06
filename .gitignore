@@ -8,3 +8,5 @@
 *.lib
 *.dylib
 *.so
+*.db
+*.db.wal

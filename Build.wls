@@ -14,7 +14,7 @@ $downloadURL = Switch[$OperatingSystem,
     "Windows",
         "https://install.duckdb.org/v1.5.1/libduckdb-windows-amd64.zip",
     "Unix",
-        "",
+        $Failed,
     "MacOSX",
         "https://install.duckdb.org/v1.5.1/libduckdb-osx-universal.zip"
 ];
@@ -43,7 +43,7 @@ $sourceDirectory = FileNameJoin[{$directory, "Source"}];
 $sourceFiles = FileNames["*.c", {$sourceDirectory}];
 
 
-$libraries = FileNames["*.*", {$librariesDirectory}];
+$libraries = FileNames[{"*.lib", "*.dll", "*.dylib"}, {$librariesDirectory}];
 
 
 $libraryNames =
@@ -91,9 +91,9 @@ CreateLibrary @@ {$sourceFiles, lib,
     "TargetDirectory" -> $targetDirectory,
     "Debug" -> True,
     If[prot === Automatic, Nothing, "TransferProtocolLibrary" -> "WSTP"],
-    "ShellCommandFunction" -> None,
-    "ShellOutputFunction" -> None,
-    "SystemCompileOptions" -> "/Ox /GL",
+    "ShellCommandFunction" -> Print,
+    "ShellOutputFunction" -> Print,
+    "SystemCompileOptions" -> "/Ox /GL /MT",
     "LinkerOptions" -> If[$OperatingSystem === "MacOSX", {"-rpath", "@loader_path/"}, {}],
     "IncludeDirectories" -> {$librariesDirectory, $sourceDirectory},
     "LibraryDirectories" -> {$targetDirectory},

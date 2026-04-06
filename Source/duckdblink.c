@@ -62,23 +62,3 @@ DLLEXPORT int duckDbQuery(WolframLibraryData libData, mint Argc, MArgument* Args
     MArgument_setInteger(Res, resptr);
     return LIBRARY_NO_ERROR;
 }
-
-//Print[test[TabularColumn[{"foo", "bar", "fizz", "buzz"}]]]
-DLLEXPORT int test(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
-
-    TabularColumn column = MArgument_getTabularColumn(Args[0]);
-
-    printf("TEST!\n");
-
-    MNumericArray mask;
-    //libData->numericarrayLibraryFunctions->MNumericArray_new(MNumericArray_Type_Bit64, 1, &len, &mask);
-    //uint8_t *maskBytes = libData->numericarrayLibraryFunctions->MNumericArray_getData(mask);
-    //maskBytes[0] = 0b11111;
-
-    mint pos[4] = {0, 1, 2, 3};
-
-    TabularColumn col;
-    libData->tabularColumnLibraryFunctions->TabularColumn_newString(3, "abcd", pos, mask, &col);
-    MArgument_setTabularColumn(Res, col);
-    return LIBRARY_NO_ERROR;
-}

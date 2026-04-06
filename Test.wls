@@ -19,10 +19,30 @@ $targetDirectory = FileNameJoin[{
 }];
 
 
-$library = FileNameJoin[{$targetDirectory, "duckdblink.dylib"}];
+If[$OperatingSystem === "Windows",
+    SetEnvironment["PATH" -> $targetDirectory <> ";" <> Environment["PATH"]]
+];
 
 
-test = LibraryFunctionLoad[$library, "test", {LibraryDataType[TabularColumn]}, LibraryDataType[TabularColumn]];
+$library = FileNameJoin[{$targetDirectory, "duckdblink." <> Switch[$OperatingSystem, "MacOSX", "dylib", "Windows", "dll", "Unix", "so"]}];
 
 
-Print[test[TabularColumn[{"string1", "string2"}]]]
+duckDbOpen = LibraryFunctionLoad[$library, "duckDbOpen", {String}, Integer];
+
+
+duckDbConnect = LibraryFunctionLoad[$library, "duckDbConnect", {Integer}, Integer];
+
+
+duckDbQuery = LibraryFunctionLoad[$library, "duckDbQuery", {Integer, String}, Integer];
+
+
+db = duckDbOpen["test.db"];
+
+
+conn = duckDbConnect[db];
+
+
+duckDbQuery[conn, "CREATE TABLE test (id INTEGER, name TEXT);"]
+
+
+duckDbQuery[conn, "INSERT INTO test VALUES (1, 'Hello'), (2, 'World');"]
