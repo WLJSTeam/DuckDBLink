@@ -134,19 +134,19 @@ DLLEXPORT int duckDbResultColumnNames(WolframLibraryData libData, mint Argc, MAr
     duckdb_result* result = (duckdb_result*)MArgument_getInteger(Args[0]);
     idx_t columnCount = duckdb_column_count(result);
 
-    mint total_length = 1; // +1 for '\0' in the end
-    mint *offsets = malloc(sizeof(mint) * (columnCount + 1));
-    offsets[0] = 0;
+    mint totalLen = 1; // +1 for '\0' in the end
+    mint *offsets = malloc(sizeof(mint) * columnCount * 2); // {{1, 2}, {3, 6}} for idname -> {[1] = i, [2] = d, [3] = n, ..}
     if (!offsets) {
         return LIBRARY_FUNCTION_ERROR;
     }
     for (idx_t i = 0; i < columnCount; i++) {
         const char* columnName = duckdb_column_name(result, i);
-        total_length += strlen(columnName);
-        offsets[i + 1] = total_length;
+        offsets[2 * i] = totalLen;
+        totalLen += strlen(columnName);
+        offsets[2 * i + 1] = totalLen - 1;
     }
 
-    char *data = malloc(total_length);
+    char *data = malloc(totalLen);
     if (!data) {
         free(offsets);
         return LIBRARY_FUNCTION_ERROR;
@@ -155,12 +155,12 @@ DLLEXPORT int duckDbResultColumnNames(WolframLibraryData libData, mint Argc, MAr
     for (idx_t i = 0; i < columnCount; i++) {
         const char* columnName = duckdb_column_name(result, i);
         size_t len = strlen(columnName);
-        memcpy(&data[offsets[i]], columnName, len);
+        memcpy(&data[offsets[2 * i - 1]], columnName, len);
     }
 
-    data[total_length - 1] = '\0';
+    data[totalLen - 1] = '\0';
 
-    StringList *names = malloc(sizeof(struct StringList_st));
+    StringList names = malloc(sizeof(struct StringList_st));
     if (!names) {
         free(offsets);
         free(data);
@@ -187,12 +187,12 @@ DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgu
 
     idx_t row_count = duckdb_row_count(result);
     if (row_count == 0) {
-        StringList *empty = malloc(sizeof(struct StringList_st));
+        StringList empty = malloc(sizeof(struct StringList_st));
         if (!empty) return LIBRARY_FUNCTION_ERROR;
 
         empty->count = 0;
         empty->data = malloc(1);
-        empty->offsets = malloc(sizeof(mint));
+        empty->offsets = malloc(0);
         if (!empty->data || !empty->offsets) {
             free(empty->data);
             free(empty->offsets);
@@ -200,32 +200,33 @@ DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgu
             return LIBRARY_FUNCTION_ERROR;
         }
         empty->data[0] = '\0';
-        empty->offsets[0] = 0;
 
         MArgument_setInteger(Res, (mint)(uintptr_t)empty);
         return LIBRARY_NO_ERROR;
     }
 
-    mint total_length = 0;
-    mint* offsets = malloc(sizeof(mint) * (row_count + 1));
+    mint total_length = 1;
+    mint* offsets = malloc(sizeof(mint) * row_count * 2);
     if (!offsets) {
         return LIBRARY_FUNCTION_ERROR;
     }
 
-    offsets[0] = 0;
     for (idx_t row = 0; row < row_count; row++) {
         duckdb_string str;
         if (duckdb_value_is_null(result, col_idx, row)) {
-            offsets[row + 1] = total_length;
+            offsets[2 * row] = total_length;
+            offsets[2 * row + 1] = total_length;
             continue;
         }
 
         str = duckdb_value_string(result, col_idx, row);
+
+        offsets[2 * row] = total_length;
         total_length += str.size;
-        offsets[row + 1] = total_length;
+        offsets[2 * row + 1] = total_length - 1;
     }
 
-    char* data = malloc(total_length + 1);
+    char* data = malloc(total_length);
     if (!data) {
         free(offsets);
         return LIBRARY_FUNCTION_ERROR;
@@ -238,11 +239,11 @@ DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgu
 
         duckdb_string str;
         str = duckdb_value_string(result, col_idx, row);
-        memcpy(&data[offsets[row]], str.data, str.size);
+        memcpy(&data[offsets[2 * row - 1]], str.data, str.size);
     }
-    data[total_length] = '\0';
+    data[total_length - 1] = '\0';
 
-    StringList *stringList = malloc(sizeof(struct StringList_st));
+    StringList stringList = malloc(sizeof(struct StringList_st));
     if (!stringList) {
         free(offsets);
         free(data);

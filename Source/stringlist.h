@@ -13,6 +13,6 @@ typedef struct StringList_st {
     char *data;
     mint *offsets;
     mint count;
-} StringList;
+} *StringList;
 
 #endif

@@ -4,7 +4,7 @@
 DLLEXPORT int getStringListData(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
     if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
 
-    StringList *stringList = (StringList *)MArgument_getInteger(Args[0]);
+    StringList stringList = (StringList)MArgument_getInteger(Args[0]);
     if (!stringList) {
         return LIBRARY_FUNCTION_ERROR;
     }
@@ -16,30 +16,29 @@ DLLEXPORT int getStringListData(WolframLibraryData libData, mint Argc, MArgument
 DLLEXPORT int getStringListOffsets(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
     if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
 
-    StringList *stringList = (StringList *)MArgument_getInteger(Args[0]);
+    StringList stringList = (StringList)MArgument_getInteger(Args[0]);
     if (!stringList) {
         return LIBRARY_FUNCTION_ERROR;
     }
 
-    mint len = stringList->count + 1;
-    mint dims[1] = {len};
+    mint len = stringList->count;
+    mint dims[2] = {len, 2};
 
     MTensor offsets;
-    libData->MTensor_new(MType_Integer, stringList->count + 1, dims, &offsets);
+    libData->MTensor_new(MType_Integer, 2, dims, &offsets);
 
-    void *offsetsDst = (void *)libData->MTensor_getIntegerData(offsets);
-    void *offsetsSrc = (void *)stringList->offsets;
+    mint *offsetsDst = libData->MTensor_getIntegerData(offsets);
+    mint *offsetsSrc = stringList->offsets;
+    memcpy(offsetsDst, offsetsSrc, sizeof(mint) * len * 2);
 
-    memcpy(offsetsDst, offsetsSrc, sizeof(mint) * len);
-
-    MArgument_setMTensor(Res, stringList->data);
+    MArgument_setMTensor(Res, offsets);
     return LIBRARY_NO_ERROR;
 }
 
 DLLEXPORT int freeStringList(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
     if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
 
-    StringList *stringList = (StringList *)MArgument_getInteger(Args[0]);
+    StringList stringList = (StringList)MArgument_getInteger(Args[0]);
     if (!stringList) {
         return LIBRARY_FUNCTION_ERROR;
     }

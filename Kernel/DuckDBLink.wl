@@ -56,20 +56,26 @@ With[{$db = db, $conn = db["Connection"]},
     Module[{
         columnTypes,
         columnNames,
-        columnNamesStringList,
-        offsets,
-        data,
         columns
     },
         If[$resultQ,
             columnTypes = duckDbResultTypes[$result] /. $duckdbTypes;
-            columnNamesStringList = duckDbResultColumnNames[$result];
-            offsets = getStringListOffsets[columnNamesStringList];
-            data = getStringListData[columnNamesStringList];
-            {columnTypes, offsets, data}
+            columnNames = getStringList @ duckDbResultColumnNames[$result];
+            columns = MapIndexed[
+                Switch[#,
+                    "BLOB", getStringList @ duckDbGetStringColumn[$result, #2[[1]] - 1],
+                    _, Null
+                ]&,
+                columnTypes
+            ];
+            {columnTypes, columnNames, columns}
         ]
     ]
 ];
+
+
+getStringList[ptr_Integer] :=
+StringTake[getStringListData[ptr], getStringListOffsets[ptr]];
 
 
 SetAttributes[DuckDB, HoldFirst];
@@ -182,7 +188,7 @@ LibraryFunctionLoad[$DuckDBLibrary, "getStringListData", {Integer}, String];
 
 
 getStringListOffsets =
-LibraryFunctionLoad[$DuckDBLibrary, "getStringListOffsets", {Integer}, {Integer, 1}];
+LibraryFunctionLoad[$DuckDBLibrary, "getStringListOffsets", {Integer}, {Integer, 2}];
 
 
 freeStringList =
