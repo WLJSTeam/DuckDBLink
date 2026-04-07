@@ -25,4 +25,16 @@ DLLEXPORT int duckDbConnect(WolframLibraryData libData, mint Argc, MArgument *Ar
 
 DLLEXPORT int duckDbQuery(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
 
+DLLEXPORT int duckDbDestroyResult(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
+
+DLLEXPORT int duckDbResultQ(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
+
+DLLEXPORT int duckDbResultDimension(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
+
+DLLEXPORT int duckDbResultTypes(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
+
+DLLEXPORT int duckDbResultColumnNames(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
+
+DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
+
 #endif

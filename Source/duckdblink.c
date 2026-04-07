@@ -1,3 +1,4 @@
+#include "stringlist.h"
 #include "duckdblink.h"
 
 DLLEXPORT mint WolframLibrary_getVersion( ) {
@@ -51,14 +52,207 @@ DLLEXPORT int duckDbQuery(WolframLibraryData libData, mint Argc, MArgument* Args
     duckdb_connection conn = (duckdb_connection)MArgument_getInteger(Args[0]);
     char* sql = MArgument_getUTF8String(Args[1]);
 
-    duckdb_result result;
-    if (duckdb_query(conn, sql, &result) == DuckDBError) {
+    duckdb_result *result;
+    if (duckdb_query(conn, sql, result) == DuckDBError) {
         libData->UTF8String_disown(sql);
         return LIBRARY_FUNCTION_ERROR;
     }
 
-    mint resptr = (mint)(uintptr_t)&result;
+    mint resptr = (mint)(uintptr_t)result;
 
     MArgument_setInteger(Res, resptr);
+    return LIBRARY_NO_ERROR;
+}
+
+DLLEXPORT int duckDbDestroyResult(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+    if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
+
+    duckdb_result* result = (duckdb_result*)MArgument_getInteger(Args[0]);
+    duckdb_destroy_result(result);
+
+    return LIBRARY_NO_ERROR;
+}
+
+DLLEXPORT int duckDbResultQ(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+    if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
+
+    duckdb_result *result = (duckdb_result*)MArgument_getInteger(Args[0]);
+
+    if (!result) {
+        return LIBRARY_FUNCTION_ERROR;
+    }
+
+    mbool resultQ = duckdb_column_count(result) > 0;
+
+    MArgument_setBoolean(Res, resultQ);
+    return LIBRARY_NO_ERROR;
+}
+
+DLLEXPORT int duckDbResultDimension(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+    if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
+
+    duckdb_result* result = (duckdb_result*)MArgument_getInteger(Args[0]);
+
+    idx_t cols = duckdb_column_count(result);
+    idx_t rows = duckdb_row_count(result);
+
+    MTensor dimension;
+    mint dims[1] = {2};
+    libData->MTensor_new(MType_Integer, 1, dims, &dimension);
+
+    mint* data = libData->MTensor_getIntegerData(dimension);
+    data[0] = (mint)rows;
+    data[1] = (mint)cols;
+
+    MArgument_setMTensor(Res, dimension);
+    return LIBRARY_NO_ERROR;
+}
+
+DLLEXPORT int duckDbResultTypes(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+    if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
+
+    duckdb_result* result = (duckdb_result*)MArgument_getInteger(Args[0]);
+    idx_t col_count = duckdb_column_count(result);
+
+    MTensor types;
+    mint dims[1] = {col_count};
+    libData->MTensor_new(MType_Integer, 1, dims, &types);
+    mint *typesArr = libData->MTensor_getIntegerData(types);
+
+    for (idx_t i = 0; i < col_count; i++) {
+        duckdb_type type = duckdb_column_type(result, i);
+        typesArr[i] = type;
+    }
+
+    MArgument_setMTensor(Res, types);
+    return LIBRARY_NO_ERROR;
+}
+
+DLLEXPORT int duckDbResultColumnNames(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+    if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
+
+    duckdb_result* result = (duckdb_result*)MArgument_getInteger(Args[0]);
+    idx_t columnCount = duckdb_column_count(result);
+
+    mint total_length = 1; // +1 for '\0' in the end
+    mint *offsets = malloc(sizeof(mint) * (columnCount + 1));
+    offsets[0] = 0;
+    if (!offsets) {
+        return LIBRARY_FUNCTION_ERROR;
+    }
+    for (idx_t i = 0; i < columnCount; i++) {
+        const char* columnName = duckdb_column_name(result, i);
+        total_length += strlen(columnName);
+        offsets[i + 1] = total_length;
+    }
+
+    char *data = malloc(total_length);
+    if (!data) {
+        free(offsets);
+        return LIBRARY_FUNCTION_ERROR;
+    }
+
+    for (idx_t i = 0; i < columnCount; i++) {
+        const char* columnName = duckdb_column_name(result, i);
+        size_t len = strlen(columnName);
+        memcpy(&data[offsets[i]], columnName, len);
+    }
+
+    data[total_length - 1] = '\0';
+
+    StringList *names = malloc(sizeof(struct StringList_st));
+    if (!names) {
+        free(offsets);
+        free(data);
+        return LIBRARY_FUNCTION_ERROR;
+    }
+
+    names->count = columnCount;
+    names->data = data;
+    names->offsets = offsets;
+
+    MArgument_setInteger(Res, (mint)(uintptr_t)names);
+    return LIBRARY_NO_ERROR;
+}
+
+DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+    if (Argc != 2) return LIBRARY_FUNCTION_ERROR;
+
+    duckdb_result* result = (duckdb_result*)MArgument_getInteger(Args[0]);
+    idx_t col_idx = (idx_t)MArgument_getInteger(Args[1]);
+
+    if (!result) {
+        return LIBRARY_FUNCTION_ERROR;
+    }
+
+    idx_t row_count = duckdb_row_count(result);
+    if (row_count == 0) {
+        StringList *empty = malloc(sizeof(struct StringList_st));
+        if (!empty) return LIBRARY_FUNCTION_ERROR;
+
+        empty->count = 0;
+        empty->data = malloc(1);
+        empty->offsets = malloc(sizeof(mint));
+        if (!empty->data || !empty->offsets) {
+            free(empty->data);
+            free(empty->offsets);
+            free(empty);
+            return LIBRARY_FUNCTION_ERROR;
+        }
+        empty->data[0] = '\0';
+        empty->offsets[0] = 0;
+
+        MArgument_setInteger(Res, (mint)(uintptr_t)empty);
+        return LIBRARY_NO_ERROR;
+    }
+
+    mint total_length = 0;
+    mint* offsets = malloc(sizeof(mint) * (row_count + 1));
+    if (!offsets) {
+        return LIBRARY_FUNCTION_ERROR;
+    }
+
+    offsets[0] = 0;
+    for (idx_t row = 0; row < row_count; row++) {
+        duckdb_string str;
+        if (duckdb_value_is_null(result, col_idx, row)) {
+            offsets[row + 1] = total_length;
+            continue;
+        }
+
+        str = duckdb_value_string(result, col_idx, row);
+        total_length += str.size;
+        offsets[row + 1] = total_length;
+    }
+
+    char* data = malloc(total_length + 1);
+    if (!data) {
+        free(offsets);
+        return LIBRARY_FUNCTION_ERROR;
+    }
+
+    for (idx_t row = 0; row < row_count; row++) {
+        if (duckdb_value_is_null(result, col_idx, row)) {
+            continue;
+        }
+
+        duckdb_string str;
+        str = duckdb_value_string(result, col_idx, row);
+        memcpy(&data[offsets[row]], str.data, str.size);
+    }
+    data[total_length] = '\0';
+
+    StringList *stringList = malloc(sizeof(struct StringList_st));
+    if (!stringList) {
+        free(offsets);
+        free(data);
+        return LIBRARY_FUNCTION_ERROR;
+    }
+
+    stringList->count = row_count;
+    stringList->data = data;
+    stringList->offsets = offsets;
+
+    MArgument_setInteger(Res, (mint)(uintptr_t)stringList);
     return LIBRARY_NO_ERROR;
 }

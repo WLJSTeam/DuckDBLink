@@ -1,48 +1,24 @@
 #!/usr/bin/env wolframscript
 
+PacletDirectoryLoad[Directory[]];
+
+
 Get["CCompilerDriver`"];
+
+
 Get["LibraryLink`"];
 
 
-$directory = DirectoryName[If[$InputFileName == "", NotebookFileName[], $InputFileName], 1];
+Get["WLJS`DuckDBLink`"];
 
 
-$libraryResourcesDirectory = FileNameJoin[{$directory, "LibraryResources"}];
+db = DuckDBOpen["test.db"];
 
 
-$libraryLinkVersion = LibraryVersionInformation[FindLibrary["demo"]]["WolframLibraryVersion"];
+DuckDBConnect[db];
 
 
-$targetDirectory = FileNameJoin[{
-    $libraryResourcesDirectory,
-    $SystemID <> "-v" <> ToString[$libraryLinkVersion]
-}];
+result = DuckDBQuery[db, "SELECT * FROM test"];
 
 
-If[$OperatingSystem === "Windows",
-    SetEnvironment["PATH" -> $targetDirectory <> ";" <> Environment["PATH"]]
-];
-
-
-$library = FileNameJoin[{$targetDirectory, "duckdblink." <> Switch[$OperatingSystem, "MacOSX", "dylib", "Windows", "dll", "Unix", "so"]}];
-
-
-duckDbOpen = LibraryFunctionLoad[$library, "duckDbOpen", {String}, Integer];
-
-
-duckDbConnect = LibraryFunctionLoad[$library, "duckDbConnect", {Integer}, Integer];
-
-
-duckDbQuery = LibraryFunctionLoad[$library, "duckDbQuery", {Integer, String}, Integer];
-
-
-db = duckDbOpen["test.db"];
-
-
-conn = duckDbConnect[db];
-
-
-duckDbQuery[conn, "CREATE TABLE test (id INTEGER, name TEXT);"]
-
-
-duckDbQuery[conn, "INSERT INTO test VALUES (1, 'Hello'), (2, 'World');"]
+Echo[result, "Query"];
