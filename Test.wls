@@ -12,13 +12,22 @@ Get["LibraryLink`"];
 Get["WLJS`DuckDBLink`"];
 
 
+$ContextPath = Append[$ContextPath, "WLJS`DuckDBLink`Private`"];
+
+
 db = DuckDBOpen["test.db"];
+
+
+Echo[db[[1]], "DATABASE1"];
 
 
 DuckDBConnect[db];
 
 
-result = DuckDBQuery[db, "SELECT * FROM test"];
+Echo[db[[1]], "DATABASE2"];
 
 
-Echo[result, "Query"];
+result = DuckDBQuery[db, "SELECT * FROM users;"];
+
+
+Echo[result, "RESULT"];

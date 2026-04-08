@@ -155,7 +155,7 @@ DLLEXPORT int duckDbResultColumnNames(WolframLibraryData libData, mint Argc, MAr
     for (idx_t i = 0; i < columnCount; i++) {
         const char* columnName = duckdb_column_name(result, i);
         size_t len = strlen(columnName);
-        memcpy(&data[offsets[2 * i - 1]], columnName, len);
+        memcpy(&data[offsets[2 * i] - 1], columnName, len);
     }
 
     data[totalLen - 1] = '\0';

@@ -53,29 +53,33 @@ With[{$db = db, $conn = db["Connection"]},
     {$result = duckDbQuery[$conn, query]},
     {$resultQ = duckDbResultQ[$result]},
 
-    Module[{
-        columnTypes,
-        columnNames,
-        columns
-    },
-        If[$resultQ,
-            columnTypes = duckDbResultTypes[$result] /. $duckdbTypes;
-            columnNames = getStringList @ duckDbResultColumnNames[$result];
-            columns = MapIndexed[
-                Switch[#,
-                    "BLOB", getStringList @ duckDbGetStringColumn[$result, #2[[1]] - 1],
-                    _, Null
-                ]&,
-                columnTypes
-            ];
-            {columnTypes, columnNames, columns}
-        ]
-    ]
+    If[$resultQ, convertResultToTable[$result]]
+];
+
+
+convertResultToTable[result_Integer] :=
+With[{
+    columnTypes = duckDbResultTypes[result] /. $duckDbTypes,
+    columnNames = getStringList[duckDbResultColumnNames[result]]
+},
+    <|MapIndexed[columnNames[[#2[[1]]]] -> getColumn[result, #2[[1]], #1]&, columnTypes]|>
+];
+
+
+getColumn[result_Integer, index_Integer, type_String] :=
+Switch[type,
+    "BLOB" | "VARCHAR", getStringList[duckDbGetStringColumn[result, index]],
+    _, Null
 ];
 
 
 getStringList[ptr_Integer] :=
-StringTake[getStringListData[ptr], getStringListOffsets[ptr]];
+With[{
+    data = getStringListData[ptr],
+    offsets = getStringListOffsets[ptr]
+},
+    StringTake[data, offsets]
+];
 
 
 SetAttributes[DuckDB, HoldFirst];
@@ -100,7 +104,7 @@ DuckDB /: Set[DuckDB[symbol_Symbol?AssociationQ][key_String], value_] :=
 symbol[key] = value;
 
 
-$duckdbTypes = <|
+$duckDbTypes = <|
     0 -> "BOOLEAN",
     1 -> "TINYINT",
     2 -> "SMALLINT",
