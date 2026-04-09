@@ -257,3 +257,40 @@ DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgu
     MArgument_setInteger(Res, (mint)(uintptr_t)stringList);
     return LIBRARY_NO_ERROR;
 }
+
+DLLEXPORT int duckDbGetIntegerColumn(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+    if (Argc != 2) return LIBRARY_FUNCTION_ERROR;
+
+    duckdb_result* result = (duckdb_result*)MArgument_getInteger(Args[0]);
+    if (!result) {
+        return LIBRARY_FUNCTION_ERROR;
+    }
+
+    idx_t col_idx = (idx_t)MArgument_getInteger(Args[1]);
+    duckdb_type type = duckdb_column_type(result, col_idx);
+    idx_t row_count = duckdb_row_count(result);
+
+    MTensor column;
+    mint dims[1] = {row_count};
+    libData->MTensor_new(MType_Integer, 1, dims, &column);
+    mint *data = libData->MTensor_getIntegerData(column);
+
+    mint *(*get_column)(duckdb_result*, double*, idx_t*, idx_t*);
+
+    switch (type) {
+        case DUCKDB_TYPE_INTEGER:
+            get_column = duckdb_value_int32;
+            break;
+
+        default:
+            return LIBRARY_FUNCTION_ERROR;
+            break;
+    }
+
+    for (mint i = 0; i < row_count; i++) {
+        data[i] = get_column(result, col_idx, i);
+    }
+
+    MArgument_setMTensor(Res, result);
+    return LIBRARY_NO_ERROR;
+}
