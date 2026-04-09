@@ -31,7 +31,7 @@ Begin["`Private`"];
 
 DuckDBOpen[path_String: ":memory:"] :=
 With[{db = DuckDB[]},
-    db["Path"] = AbsoluteFileName[path];
+    db["Path"] = If[path === ":memory:", path, AbsoluteFileName[path]];
     db["Database"] = duckDbOpen[path];
 
     (*Return*)

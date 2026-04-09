@@ -20,13 +20,7 @@ PacletObject[
         "Symbols" -> {}
       },
       {"Documentation", "Language" -> "English"},
-      {"LibraryLink", "Root" -> "LibraryResources"},
-      {
-        "Asset",
-        "Assets" -> {
-          {"Images", "./LibraryResources"}
-        }
-      }
+      {"LibraryLink", "Root" -> "LibraryResources"}
     }
   |>
 ]

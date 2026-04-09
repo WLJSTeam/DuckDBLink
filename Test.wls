@@ -1,33 +1,42 @@
 #!/usr/bin/env wolframscript
 
-PacletDirectoryLoad[Directory[]];
+PacletDirectoryLoad[DirectoryName[$InputFileName]];
 
 
-Get["CCompilerDriver`"];
+toFixedString[x_, len_Integer] :=
+Module[{s = ToString[x]},
+    "| " <> s <> StringJoin[ConstantArray[" ", len - StringLength[s] + 1]] <> "|"
+]
 
 
-Get["LibraryLink`"];
+datasetToMarkdown[ds_] :=
+Module[{
+    keys,
+    values,
+    columns,
+    maxLength,
+    wights
+},
+    keys = First[Keys[ds]];
+    values = Values[ds];
+
+    wights = Map[Max @* Map[StringLength @* ToString]] @ Transpose @ Prepend[values, keys];
+
+    StringReplace[StringRiffle[
+        Join[
+            {StringJoin[MapThread[toFixedString, {keys, wights}]],
+            StringJoin[Table["| " <> StringJoin[ConstantArray["-", w]] <> " |", {w, wights}]]},
+            Map[StringJoin][Table[MapThread[toFixedString, {v, wights}], {v, values}]]
+        ],
+        "\n"
+    ], "||" -> "|"]
+];
 
 
-Get["WLJS`DuckDBLink`"];
-
-
-$ContextPath = Append[$ContextPath, "WLJS`DuckDBLink`Private`"];
-
-
-db = DuckDBOpen["test.db"];
-
-
-Echo[db[[1]], "DATABASE1"];
-
-
-DuckDBConnect[db];
-
-
-Echo[db[[1]], "DATABASE2"];
-
-
-result = DuckDBQuery[db, "SELECT * FROM users;"];
-
-
-Echo[result, "RESULT"];
+Print @
+datasetToMarkdown @
+Normal @
+Function[#["ResultsDataset"][[All, {"TestID", "Outcome", "ExpectedOutput", "ActualOutput", "SameTest"}]]] @
+TestReport @
+FileNames["*.wlt", {#}]& @
+FileNameJoin[{DirectoryName[$InputFileName], "Tests"}]
