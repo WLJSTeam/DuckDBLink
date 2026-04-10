@@ -139,7 +139,7 @@ DLLEXPORT int duckDbResultDimension(WolframLibraryData libData, mint Argc, MArgu
     return LIBRARY_NO_ERROR;
 }
 
-DLLEXPORT int duckDbResultTypes(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+DLLEXPORT int duckDbResultColumnTypes(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
     if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
 
     DuckDBResult res = (DuckDBResult)MArgument_getInteger(Args[0]);
@@ -222,115 +222,50 @@ DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgu
     if (Argc != 2) return LIBRARY_FUNCTION_ERROR;
 
     DuckDBResult res = (DuckDBResult)MArgument_getInteger(Args[0]);
-    if (!res->alive) {
-        return LIBRARY_FUNCTION_ERROR;
-    }
+    if (!res->alive) return LIBRARY_FUNCTION_ERROR;
 
     duckdb_result *result = res->result;
-
     idx_t col_idx = (idx_t)MArgument_getInteger(Args[1]);
 
-    if (!result) {
-        return LIBRARY_FUNCTION_ERROR;
-    }
+    if (!result) return LIBRARY_FUNCTION_ERROR;
 
     idx_t row_count = duckdb_row_count(result);
-    if (row_count == 0) {
-        StringList empty = malloc(sizeof(struct StringList_st));
-        if (!empty) return LIBRARY_MEMORY_ERROR;
 
-        empty->count = 0;
-        empty->data = malloc(1);
-        empty->offsets = malloc(0);
-        if (!empty->data || !empty->offsets) {
-            free(empty->data);
-            free(empty->offsets);
-            free(empty);
-            return LIBRARY_MEMORY_ERROR;
-        }
-        empty->data[0] = '\0';
-
-        MArgument_setInteger(Res, (mint)(uintptr_t)empty);
-        return LIBRARY_NO_ERROR;
-    }
+    mint* offsets = malloc(sizeof(mint) * row_count * 2);
+    if (!offsets) return LIBRARY_MEMORY_ERROR;
 
     mint total_length = 0;
-    mint* offsets = malloc(sizeof(mint) * row_count * 2);
-    if (!offsets) {
-        return LIBRARY_MEMORY_ERROR;
-    }
+    for (idx_t row = 0; row < row_count; row++) {
+        offsets[row * 2] = total_length + 1;
 
-    idx_t rows_processed = 0;
-    while (rows_processed < row_count) {
-        duckdb_data_chunk chunk = duckdb_fetch_chunk(*result);
-        printf("\n\n!!!!!!!!!!!!!!!\n\n");
-        if (!chunk) break;
-        printf("\n\n???????????????\n\n");
-
-        idx_t chunk_size = duckdb_data_chunk_get_size(chunk);
-        duckdb_vector vector = duckdb_data_chunk_get_vector(chunk, col_idx);
-        duckdb_string_t* strings = (duckdb_string_t*)duckdb_vector_get_data(vector);
-        uint64_t* validity = duckdb_vector_get_validity(vector);
-
-        for (idx_t row = 0; row < chunk_size && rows_processed + row < row_count; row++) {
-            if (validity && !duckdb_validity_row_is_valid(validity, row)) {
-                offsets[rows_processed + row] = total_length;
-                continue;
-            }
-
-            uint32_t len = strings[row].value.pointer.length;
-            offsets[rows_processed + row] = total_length;
-            total_length += len;
+        if (!duckdb_value_is_null(result, col_idx, row)) {
+            duckdb_string str = duckdb_value_string(result, col_idx, row);
+            total_length += str.size;
         }
 
-        rows_processed += chunk_size;
-        duckdb_destroy_data_chunk(&chunk);
+        offsets[row * 2 + 1] = total_length;
     }
 
     char* data = malloc(total_length + 1);
-    if (!data) {
+    if (!data && total_length > 0) {
         free(offsets);
-        return LIBRARY_FUNCTION_ERROR;
+        return LIBRARY_MEMORY_ERROR;
     }
 
-    rows_processed = 0;
-    while (rows_processed < row_count) {
-        duckdb_data_chunk chunk = duckdb_fetch_chunk(*result);
-        if (!chunk) break;
-
-        idx_t chunk_size = duckdb_data_chunk_get_size(chunk);
-        duckdb_vector vector = duckdb_data_chunk_get_vector(chunk, col_idx);
-        duckdb_string_t* strings = (duckdb_string_t*)duckdb_vector_get_data(vector);
-        uint64_t* validity = duckdb_vector_get_validity(vector);
-
-        for (idx_t row = 0; row < chunk_size && rows_processed + row < row_count; row++) {
-            if (validity && !duckdb_validity_row_is_valid(validity, row)) {
-                continue;
-            }
-
-            uint32_t len = strings[row].value.pointer.length;
-            char* src;
-
-            if (len <= 12) {
-                src = strings[row].value.inlined.inlined;
-            } else {
-                src = strings[row].value.pointer.ptr;
-            }
-
-            memcpy(&data[offsets[rows_processed + row]], src, len);
+    for (idx_t row = 0; row < row_count; row++) {
+        if (!duckdb_value_is_null(result, col_idx, row)) {
+            duckdb_string str = duckdb_value_string(result, col_idx, row);
+            memcpy(&data[offsets[2 * row - 1]], str.data, str.size);
         }
-
-        rows_processed += chunk_size;
-        duckdb_destroy_data_chunk(&chunk);
     }
 
-    data[total_length] = '\0';
+    data[total_length - 1] = '\0';
 
     StringList stringList = malloc(sizeof(struct StringList_st));
     if (!stringList) {
         free(offsets);
         free(data);
-        return LIBRARY_FUNCTION_ERROR;
+        return LIBRARY_MEMORY_ERROR;
     }
 
     stringList->count = row_count;
@@ -345,122 +280,65 @@ DLLEXPORT int duckDbGetNumericColumn(WolframLibraryData libData, mint Argc, MArg
     if (Argc != 2) return LIBRARY_FUNCTION_ERROR;
 
     DuckDBResult res = (DuckDBResult)MArgument_getInteger(Args[0]);
-    if (!res->alive) {
-        return LIBRARY_FUNCTION_ERROR;
-    }
+    if (!res->alive) return LIBRARY_FUNCTION_ERROR;
 
     duckdb_result *result = res->result;
-
     idx_t col_idx = (idx_t)MArgument_getInteger(Args[1]);
 
-    duckdb_type col_type = duckdb_column_type(result, col_idx);
+    if (!result) return LIBRARY_FUNCTION_ERROR;
 
+    duckdb_type col_type = duckdb_column_type(result, col_idx);
     idx_t row_count = duckdb_row_count(result);
-    mint dims[1] = {row_count};
-    MNumericArray numericArray;
+
     int numericType;
     switch(col_type) {
-        case DUCKDB_TYPE_TINYINT:   numericType = MNumericArray_Type_Bit8;   break;
-        case DUCKDB_TYPE_SMALLINT:  numericType = MNumericArray_Type_Bit16;  break;
-        case DUCKDB_TYPE_INTEGER:   numericType = MNumericArray_Type_Bit32;  break;
-        case DUCKDB_TYPE_BIGINT:    numericType = MNumericArray_Type_Bit64;  break;
-        case DUCKDB_TYPE_UTINYINT:  numericType = MNumericArray_Type_UBit8;  break;
+        case DUCKDB_TYPE_TINYINT:   numericType = MNumericArray_Type_Bit8; break;
+        case DUCKDB_TYPE_SMALLINT:  numericType = MNumericArray_Type_Bit16; break;
+        case DUCKDB_TYPE_INTEGER:   numericType = MNumericArray_Type_Bit32; break;
+        case DUCKDB_TYPE_BIGINT:    numericType = MNumericArray_Type_Bit64; break;
+        case DUCKDB_TYPE_UTINYINT:  numericType = MNumericArray_Type_UBit8; break;
         case DUCKDB_TYPE_USMALLINT: numericType = MNumericArray_Type_UBit16; break;
         case DUCKDB_TYPE_UINTEGER:  numericType = MNumericArray_Type_UBit32; break;
         case DUCKDB_TYPE_UBIGINT:   numericType = MNumericArray_Type_UBit64; break;
         default: return LIBRARY_FUNCTION_ERROR;
     }
-    errcode_t err = libData->numericarrayLibraryFunctions->MNumericArray_new(numericType, 1, dims, &numericArray);
-    if (err) {
-        return err;
+
+    mint dims[1] = {row_count};
+    MNumericArray numericArray;
+    int err = libData->numericarrayLibraryFunctions->MNumericArray_new(numericType, 1, dims, &numericArray);
+    if (err) return LIBRARY_FUNCTION_ERROR;
+
+    if (row_count == 0) {
+        MArgument_setMNumericArray(Res, numericArray);
+        return LIBRARY_NO_ERROR;
     }
 
     void* dest = libData->numericarrayLibraryFunctions->MNumericArray_getData(numericArray);
 
-    if (row_count == 0) {
-        dest = 0;
-        MArgument_setMNumericArray(Res, NULL);
-        return LIBRARY_DIMENSION_ERROR;
-    }
-
-    idx_t rows_copied = 0;
-    while (rows_copied < row_count) {
-        duckdb_data_chunk chunk = duckdb_fetch_chunk(*result);
-        if (!chunk) break;
-
-        idx_t chunk_size = duckdb_data_chunk_get_size(chunk);
-        duckdb_vector vector = duckdb_data_chunk_get_vector(chunk, col_idx);
-        uint64_t* validity = duckdb_vector_get_validity(vector);
-
-        switch(col_type) {
-            case DUCKDB_TYPE_TINYINT: {
-                int8_t* src = (int8_t*)duckdb_vector_get_data(vector);
-                int8_t* dest_ptr = (int8_t*)dest;
-                for (idx_t row = 0; row < chunk_size; row++) {
-                    dest_ptr[rows_copied + row] = (!validity || duckdb_validity_row_is_valid(validity, row)) ? src[row] : 0;
-                }
-                break;
+    for (idx_t row = 0; row < row_count; row++) {
+        if (duckdb_value_is_null(result, col_idx, row)) {
+            switch(col_type) {
+                case DUCKDB_TYPE_TINYINT:   ((int8_t*)dest)[row] = 0; break;
+                case DUCKDB_TYPE_SMALLINT:  ((int16_t*)dest)[row] = 0; break;
+                case DUCKDB_TYPE_INTEGER:   ((int32_t*)dest)[row] = 0; break;
+                case DUCKDB_TYPE_BIGINT:    ((int64_t*)dest)[row] = 0; break;
+                case DUCKDB_TYPE_UTINYINT:  ((uint8_t*)dest)[row] = 0; break;
+                case DUCKDB_TYPE_USMALLINT: ((uint16_t*)dest)[row] = 0; break;
+                case DUCKDB_TYPE_UINTEGER:  ((uint32_t*)dest)[row] = 0; break;
+                case DUCKDB_TYPE_UBIGINT:   ((uint64_t*)dest)[row] = 0; break;
             }
-            case DUCKDB_TYPE_SMALLINT: {
-                int16_t* src = (int16_t*)duckdb_vector_get_data(vector);
-                int16_t* dest_ptr = (int16_t*)dest;
-                for (idx_t row = 0; row < chunk_size; row++) {
-                    dest_ptr[rows_copied + row] = (!validity || duckdb_validity_row_is_valid(validity, row)) ? src[row] : 0;
-                }
-                break;
-            }
-            case DUCKDB_TYPE_INTEGER: {
-                int32_t* src = (int32_t*)duckdb_vector_get_data(vector);
-                int32_t* dest_ptr = (int32_t*)dest;
-                for (idx_t row = 0; row < chunk_size; row++) {
-                    dest_ptr[rows_copied + row] = (!validity || duckdb_validity_row_is_valid(validity, row)) ? src[row] : 0;
-                }
-                break;
-            }
-            case DUCKDB_TYPE_BIGINT: {
-                int64_t* src = (int64_t*)duckdb_vector_get_data(vector);
-                int64_t* dest_ptr = (int64_t*)dest;
-                for (idx_t row = 0; row < chunk_size; row++) {
-                    dest_ptr[rows_copied + row] = (!validity || duckdb_validity_row_is_valid(validity, row)) ? src[row] : 0;
-                }
-                break;
-            }
-            case DUCKDB_TYPE_UTINYINT: {
-                uint8_t* src = (uint8_t*)duckdb_vector_get_data(vector);
-                uint8_t* dest_ptr = (uint8_t*)dest;
-                for (idx_t row = 0; row < chunk_size; row++) {
-                    dest_ptr[rows_copied + row] = (!validity || duckdb_validity_row_is_valid(validity, row)) ? src[row] : 0;
-                }
-                break;
-            }
-            case DUCKDB_TYPE_USMALLINT: {
-                uint16_t* src = (uint16_t*)duckdb_vector_get_data(vector);
-                uint16_t* dest_ptr = (uint16_t*)dest;
-                for (idx_t row = 0; row < chunk_size; row++) {
-                    dest_ptr[rows_copied + row] = (!validity || duckdb_validity_row_is_valid(validity, row)) ? src[row] : 0;
-                }
-                break;
-            }
-            case DUCKDB_TYPE_UINTEGER: {
-                uint32_t* src = (uint32_t*)duckdb_vector_get_data(vector);
-                uint32_t* dest_ptr = (uint32_t*)dest;
-                for (idx_t row = 0; row < chunk_size; row++) {
-                    dest_ptr[rows_copied + row] = (!validity || duckdb_validity_row_is_valid(validity, row)) ? src[row] : 0;
-                }
-                break;
-            }
-            case DUCKDB_TYPE_UBIGINT: {
-                uint64_t* src = (uint64_t*)duckdb_vector_get_data(vector);
-                uint64_t* dest_ptr = (uint64_t*)dest;
-                for (idx_t row = 0; row < chunk_size; row++) {
-                    dest_ptr[rows_copied + row] = (!validity || duckdb_validity_row_is_valid(validity, row)) ? src[row] : 0;
-                }
-                break;
+        } else {
+            switch(col_type) {
+                case DUCKDB_TYPE_TINYINT:   ((int8_t*)dest)[row] = duckdb_value_int8(result, col_idx, row); break;
+                case DUCKDB_TYPE_SMALLINT:  ((int16_t*)dest)[row] = duckdb_value_int16(result, col_idx, row); break;
+                case DUCKDB_TYPE_INTEGER:   ((int32_t*)dest)[row] = duckdb_value_int32(result, col_idx, row); break;
+                case DUCKDB_TYPE_BIGINT:    ((int64_t*)dest)[row] = duckdb_value_int64(result, col_idx, row); break;
+                case DUCKDB_TYPE_UTINYINT:  ((uint8_t*)dest)[row] = duckdb_value_uint8(result, col_idx, row); break;
+                case DUCKDB_TYPE_USMALLINT: ((uint16_t*)dest)[row] = duckdb_value_uint16(result, col_idx, row); break;
+                case DUCKDB_TYPE_UINTEGER:  ((uint32_t*)dest)[row] = duckdb_value_uint32(result, col_idx, row); break;
+                case DUCKDB_TYPE_UBIGINT:   ((uint64_t*)dest)[row] = duckdb_value_uint64(result, col_idx, row); break;
             }
         }
-
-        rows_copied += chunk_size;
-        duckdb_destroy_data_chunk(&chunk);
     }
 
     MArgument_setMNumericArray(Res, numericArray);

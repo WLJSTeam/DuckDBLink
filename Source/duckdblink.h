@@ -31,7 +31,7 @@ DLLEXPORT int duckDbResultQ(WolframLibraryData libData, mint Argc, MArgument* Ar
 
 DLLEXPORT int duckDbResultDimension(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
 
-DLLEXPORT int duckDbResultTypes(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
+DLLEXPORT int duckDbResultColumnTypes(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
 
 DLLEXPORT int duckDbResultColumnNames(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
 
