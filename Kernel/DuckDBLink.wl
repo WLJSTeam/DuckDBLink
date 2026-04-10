@@ -62,13 +62,14 @@ With[{
     columnTypes = duckDbResultTypes[result] /. $duckDbTypes,
     columnNames = getStringList[duckDbResultColumnNames[result]]
 },
-    <|MapIndexed[columnNames[[#2[[1]]]] -> getColumn[result, #2[[1]], #1]&, columnTypes]|>
+    <|MapIndexed[columnNames[[#2[[1]]]] -> getColumn[result, #2[[1]] - 1, #1]&, columnTypes]|>
 ];
 
 
 getColumn[result_Integer, index_Integer, type_String] :=
 Switch[type,
     "BLOB" | "VARCHAR", getStringList[duckDbGetStringColumn[result, index]],
+    "TINYINT" | "SMALLINT" | "INTEGER" | "BIGINT" | "UTINYINT" | "USMALLINT" | "UINTEGER" | "UBIGINT", Normal[duckDbGetNumericColumn[result, index]],
     _, Null
 ];
 
@@ -129,6 +130,18 @@ $duckDbTypes = <|
 |>;
 
 
+$numericArrayTypes = <|
+    "TINYINT" -> 1,
+    "SMALLINT" -> 3,
+    "INTEGER" -> 5,
+    "BIGINT" -> 7,
+    "UTINYINT" -> 2,
+    "USMALLINT" -> 4,
+    "UINTEGER" -> 6,
+    "UBIGINT" -> 8
+|>;
+
+
 $directory =
 DirectoryName[$InputFileName, 2];
 
@@ -185,6 +198,11 @@ LibraryFunctionLoad[$DuckDBLibrary, "duckDbResultColumnNames", {Integer}, Intege
 
 duckDbGetStringColumn =
 LibraryFunctionLoad[$DuckDBLibrary, "duckDbGetStringColumn", {Integer, Integer}, Integer];
+
+
+duckDbGetNumericColumn =
+LibraryFunctionLoad[$DuckDBLibrary, "duckDbGetNumericColumn", {Integer, Integer}, LibraryDataType[NumericArray]];
+
 
 
 getStringListData =

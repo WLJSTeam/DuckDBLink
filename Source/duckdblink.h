@@ -37,4 +37,11 @@ DLLEXPORT int duckDbResultColumnNames(WolframLibraryData libData, mint Argc, MAr
 
 DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
 
+DLLEXPORT int duckDbGetNumericColumn(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res);
+
+typedef struct DuckDBResult_st {
+    duckdb_result *result;
+    bool alive;
+} *DuckDBResult;
+
 #endif

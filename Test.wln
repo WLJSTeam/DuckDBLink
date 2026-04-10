@@ -1,0 +1,95 @@
+<|"Notebook" -> <|"Controller" -> "77fb33dd-17a7-4afa-942b-e7a180fda6b9", 
+   "FocusedCell" -> CoffeeLiqueur`Notebook`Cells`CellObj[
+     CoffeeLiqueur`Notebook`Cells`CellObj`$376], "FocusedCellSelection" -> 
+    {40, 39}, "MessangerChannel" -> Messanger, 
+   "ModalsChannel" -> "af361284-0b25-41c7-a145-e0f21839a542", 
+   "Objects" -> <||>, "Path" -> 
+    "C:\\Users\\Kirill\\Projects\\DuckDBLink\\Test.wln", 
+   "PublicFields" -> {"Properties"}, "Symbols" -> <||>, 
+   "TOC" -> {CoffeeLiqueur`Extensions`TOC`Private`heading[1, "DuckDB", 
+      CoffeeLiqueur`Notebook`Cells`CellObj[
+       CoffeeLiqueur`Notebook`Cells`CellObj`$402]], 
+     CoffeeLiqueur`Extensions`TOC`Private`heading[2, "Init in memory db", 
+      CoffeeLiqueur`Notebook`Cells`CellObj[
+       CoffeeLiqueur`Notebook`Cells`CellObj`$411]], 
+     CoffeeLiqueur`Extensions`TOC`Private`heading[2, "Create new table", 
+      CoffeeLiqueur`Notebook`Cells`CellObj[
+       CoffeeLiqueur`Notebook`Cells`CellObj`$413]]}|>, 
+ "Cells" -> {<|"Data" -> ".md\n# DuckDB", "Display" -> "codemirror", 
+    "Hash" -> "dc14d483-ac1a-4407-b41e-99ce636f1386", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <|"Hidden" -> True|>, 
+    "PublicFields" -> {"Properties"}, "State" -> "Idle", "Type" -> "Input", 
+    "UID" -> Null, "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>, 
+   <|"Data" -> "# DuckDB", "Display" -> "markdown", 
+    "Hash" -> "5a226fd6-36e5-4d08-b2a6-a9cc2e1ca35d", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Output", "UID" -> Null, 
+    "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>, 
+   <|"Data" -> ".md\n## Init in memory db", "Display" -> "codemirror", 
+    "Hash" -> "f443c7ed-cff4-4df5-8a83-fd8a8731fb91", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <|"Hidden" -> True|>, 
+    "PublicFields" -> {"Properties"}, "State" -> "Idle", "Type" -> "Input", 
+    "UID" -> Null, "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>, 
+   <|"Data" -> "## Init in memory db", "Display" -> "markdown", 
+    "Hash" -> "223b9295-19be-474d-994f-1816aad2fbfc", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Output", "UID" -> Null, 
+    "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>, 
+   <|"Data" -> "$HistoryLength = \
+0;\nPacletDirectoryLoad[Directory[]];\nGet[\"WLJS`DuckDBLink`\"];\ndb = \
+DuckDBOpen[\":memory:\"];\nDuckDBConnect[db];", "Display" -> "codemirror", 
+    "Hash" -> "e460c0c2-b4d4-4035-96a5-8ed248445128", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Input", "UID" -> Null, 
+    "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>, 
+   <|"Data" -> ".md\n## Create new table", "Display" -> "codemirror", 
+    "Hash" -> "add61e10-b1ba-4004-bad3-ead2b6f9d54f", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <|"Hidden" -> True|>, 
+    "PublicFields" -> {"Properties"}, "State" -> "Idle", "Type" -> "Input", 
+    "UID" -> Null, "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>, 
+   <|"Data" -> "## Create new table", "Display" -> "markdown", 
+    "Hash" -> "c9424b80-f0f5-4446-9ccc-fdcef8c53edb", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Output", "UID" -> Null, 
+    "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>, 
+   <|"Data" -> "DuckDBQuery[db, \"CREATE TABLE IF NOT EXISTS users (id \
+INTEGER, name TEXT);\"]", "Display" -> "codemirror", 
+    "Hash" -> "9bcf3ef9-aa69-43cc-a442-2b55699ce26f", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Input", "UID" -> Null, 
+    "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>, 
+   <|"Data" -> 
+     "<|\"Count\"->LibraryFunctionError[\"LIBRARY_DIMENSION_ERROR\",3]|>", 
+    "Display" -> "codemirror", "Hash" -> 
+     "b1018f7a-02e2-45c3-971d-6dbbd8208536", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Output", "UID" -> Null, 
+    "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>, 
+   <|"Data" -> "DuckDBQuery[db, \"\nINSERT INTO \n  users (id, name) \nVALUES \
+\n  (1, 'kirill'),\n  (2, 'ivan');\"]", "Display" -> "codemirror", 
+    "Hash" -> "747b35a6-5b45-4b83-bb25-f1ce128c494b", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Input", "UID" -> Null, 
+    "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>, 
+   <|"Data" -> "<|\"Count\"->{2}|>", "Display" -> "codemirror", 
+    "Hash" -> "021fe8ce-a4cf-4276-afd3-9c8dd100488a", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Output", "UID" -> Null, 
+    "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>, 
+   <|"Data" -> "DuckDBQuery[db, \"SELECT * FROM users;\"]", 
+    "Display" -> "codemirror", "Hash" -> 
+     "25a96d82-a66f-4683-8888-f9e228a1ce79", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Input", "UID" -> Null, 
+    "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>, 
+   <|"Data" -> "<|\"id\"->{1,2,1,2,1,2,1,2,1,2,1,2},\"name\"->{\"\",\"\",Stri\
+ngTake[\"\",{0,15}],StringTake[\"\",{65280,0}],StringTake[\"\",{0,1}],\"\",St\
+ringTake[\"\",{0,-9223330254707905581}],StringTake[\"\",{121432688,121432672}\
+],StringTake[\"\",{121433808,121433792}],StringTake[\"\",{121433968,121433952\
+}],StringTake[\"\",{121432528,121432512}],StringTake[\"\",{121431888,12143187\
+2}]}|>", "Display" -> "codemirror", 
+    "Hash" -> "30e93331-ee3f-4a3b-ba14-2738445e1f55", "Invisible" -> False, 
+    "MetaOnly" -> False, "Props" -> <||>, "PublicFields" -> {"Properties"}, 
+    "State" -> "Idle", "Type" -> "Output", "UID" -> Null, 
+    "Notebook" -> "de7d1a0c-98c0-42f3-b9ce-8e0e5ca1a7d0"|>}, 
+ "serializer" -> "jsfn4"|>
