@@ -234,19 +234,19 @@ DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgu
     mint* offsets = malloc(sizeof(mint) * row_count * 2);
     if (!offsets) return LIBRARY_MEMORY_ERROR;
 
-    mint total_length = 0;
+    mint total_length = 1;
     for (idx_t row = 0; row < row_count; row++) {
-        offsets[row * 2] = total_length + 1;
+        offsets[row * 2] = total_length;
 
         if (!duckdb_value_is_null(result, col_idx, row)) {
             duckdb_string str = duckdb_value_string(result, col_idx, row);
             total_length += str.size;
         }
 
-        offsets[row * 2 + 1] = total_length;
+        offsets[row * 2 + 1] = total_length - 1;
     }
 
-    char* data = malloc(total_length + 1);
+    char* data = malloc(total_length);
     if (!data && total_length > 0) {
         free(offsets);
         return LIBRARY_MEMORY_ERROR;
@@ -255,7 +255,7 @@ DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgu
     for (idx_t row = 0; row < row_count; row++) {
         if (!duckdb_value_is_null(result, col_idx, row)) {
             duckdb_string str = duckdb_value_string(result, col_idx, row);
-            memcpy(&data[offsets[2 * row - 1]], str.data, str.size);
+            memcpy(&data[offsets[2 * row] - 1], str.data, str.size);
         }
     }
 
