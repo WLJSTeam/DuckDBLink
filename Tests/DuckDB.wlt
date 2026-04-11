@@ -30,7 +30,7 @@ VerificationTest[
 
 VerificationTest[
     WLJS`DuckDBLink`DuckDBQuery[db, "CREATE TABLE IF NOT EXISTS users (id INTEGER, name TEXT);"],
-    <|"Count" -> {1}|>,
+    <|"Count" -> {}|>,
     "TestID" -> "CreateTable"
 ];
 
@@ -44,7 +44,7 @@ VerificationTest[
 
 VerificationTest[
     WLJS`DuckDBLink`DuckDBQuery[db, "SELECT * FROM users;"],
-    <|"Count" -> {1}|>,
+    <|"id" -> {1}, "name" -> {"Kirill"}|>,
     "TestID" -> "Select"
 ];
 
