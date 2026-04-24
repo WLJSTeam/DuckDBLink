@@ -11,15 +11,7 @@ $DuckDBLibrary::usage =
 
 
 DuckDB::usage =
-"DuckDB[<|\"Database\" -> db, \"Connection\" -> conn, \"Result\" -> result|>]";
-
-
-DuckDBOpen::usage =
-"DuckDBOpen[file.db] -> DuckDB[<>]";
-
-
-DuckDBConnect::usage =
-"DuckDBConnect[db] -> DuckDB[<>]";
+"DuckDB[\"file.db\"] -> DuckDB[<||>]";
 
 
 DuckDBQuery::usage =
@@ -29,31 +21,25 @@ DuckDBQuery::usage =
 Begin["`Private`"];
 
 
-DuckDBOpen[path_String: ":memory:"] :=
-With[{db = DuckDB[]},
-    db["Path"] = If[path === ":memory:", path, AbsoluteFileName[path]];
-    db["Database"] = duckDbOpen[path];
+DuckDB[db_Association][key_String] :=
+db[key];
 
-    (*Return*)
-    db
+
+DuckDB[file_String: ":memory:"] :=
+With[{
+    path = If[file === ":memory:", file, AbsoluteFileName[file]]}, {
+    database = duckDbOpen[path]}, {
+    connection = duckDbConnect[database]}, 
+    DuckDB[<|"Path" -> path, "Database" -> database, "Connection" -> connection|>]
 ];
 
 
-DuckDBConnect[db_DuckDB] :=
-With[{$db = db},
-    $db["Connection"] = duckDbConnect[db["Database"]];
+DuckDB /: Query[query_String][db_DuckDB]:=
+With[{connection = db["Connection"]},
+    {result = duckDbQuery[connection, query]},
+    {resultQ = duckDbResultQ[result]},
 
-    (*Return*)
-    db
-];
-
-
-DuckDBQuery[db_DuckDB, query_String] :=
-With[{$db = db, $conn = db["Connection"]},
-    {$result = duckDbQuery[$conn, query]},
-    {$resultQ = duckDbResultQ[$result]},
-
-    If[$resultQ, convertResultToTable[$result]]
+    If[resultQ, convertResultToTable[result]]
 ];
 
 
@@ -81,28 +67,6 @@ With[{
 },
     StringTake[data, offsets]
 ];
-
-
-SetAttributes[DuckDB, HoldFirst];
-
-
-DuckDB[] :=
-With[{
-    symbol = Unique["WLJS`DuckDB`$DB$"]
-},
-    symbol = <||>;
-
-    (*Return*)
-    DuckDB[symbol]
-];
-
-
-DuckDB[symbol_Symbol?AssociationQ][key_String] :=
-symbol[key];
-
-
-DuckDB /: Set[DuckDB[symbol_Symbol?AssociationQ][key_String], value_] :=
-symbol[key] = value;
 
 
 $duckDbTypes = <|

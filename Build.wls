@@ -1,7 +1,7 @@
 #!/usr/bin/env wolframscript
 
-Get["CCompilerDriver`"];
-Get["LibraryLink`"];
+Needs["CCompilerDriver`"];
+Needs["LibraryLink`"];
 
 
 $directory = DirectoryName[If[$InputFileName == "", NotebookFileName[], $InputFileName], 1];
