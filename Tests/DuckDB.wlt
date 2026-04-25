@@ -6,10 +6,7 @@ BeginTestSection["DuckDBOpen"];
 Get["WLJS`DuckDBLink`"];
 
 
-db = WLJS`DuckDBLink`DuckDBOpen[":memory:"];
-
-
-WLJS`DuckDBLink`DuckDBConnect[db];
+db = WLJS`DuckDBLink`DuckDB[":memory:"];
 
 
 VerificationTest[
@@ -29,21 +26,21 @@ VerificationTest[
 
 
 VerificationTest[
-    WLJS`DuckDBLink`DuckDBQuery[db, "CREATE TABLE IF NOT EXISTS users (id INTEGER, name TEXT);"],
+    Query["CREATE TABLE IF NOT EXISTS users (id INTEGER, name TEXT);"] @ db,
     <|"Count" -> {}|>,
     "TestID" -> "CreateTable"
 ];
 
 
 VerificationTest[
-    WLJS`DuckDBLink`DuckDBQuery[db, "INSERT INTO users (id, name) VALUES (1, 'Kirill');"],
+    Query["INSERT INTO users (id, name) VALUES (1, 'Kirill');"] @ db,
     <|"Count" -> {1}|>,
     "TestID" -> "InsertValue"
 ];
 
 
 VerificationTest[
-    WLJS`DuckDBLink`DuckDBQuery[db, "SELECT * FROM users;"],
+    Query["SELECT * FROM users;"] @ db,
     <|"id" -> {1}, "name" -> {"Kirill"}|>,
     "TestID" -> "Select"
 ];

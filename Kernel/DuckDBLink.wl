@@ -14,10 +14,6 @@ DuckDB::usage =
 "DuckDB[\"file.db\"] -> DuckDB[<||>]";
 
 
-DuckDBQuery::usage =
-"DuckDBQuery[db] -> DuckDB[<>]";
-
-
 Begin["`Private`"];
 
 

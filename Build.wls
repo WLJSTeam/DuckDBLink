@@ -14,7 +14,7 @@ $downloadURL = Switch[$OperatingSystem,
     "Windows",
         "https://install.duckdb.org/v1.5.1/libduckdb-windows-amd64.zip",
     "Unix",
-        $Failed,
+        "https://install.duckdb.org/v1.5.2/libduckdb-linux-amd64.zip",
     "MacOSX",
         "https://install.duckdb.org/v1.5.1/libduckdb-osx-universal.zip"
 ];
@@ -43,7 +43,7 @@ $sourceDirectory = FileNameJoin[{$directory, "Source"}];
 $sourceFiles = FileNames["*.c", {$sourceDirectory}];
 
 
-$libraries = FileNames[{"*.lib", "*.dll", "*.dylib"}, {$librariesDirectory}];
+$libraries = FileNames[{"*.lib", "*.dll", "*.dylib", "*.so"}, {$librariesDirectory}];
 
 
 $libraryNames =
