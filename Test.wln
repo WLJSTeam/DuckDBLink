@@ -61,8 +61,8 @@ Type: Output
 %-------------------------------------------------------------------------%
 Type: Input
 %-------------------------------------------------------------------------%
-DuckDBQuery[db, "CREATE TABLE IF NOT EXISTS 
-  users (id INTEGER, name TEXT, age UTINYINT);"]
+Query["CREATE TABLE IF NOT EXISTS 
+  users (id INTEGER, name TEXT, age UTINYINT);"] @ db
 
 %-------------------------------------------------------------------------%
 Type: Output
@@ -86,13 +86,13 @@ Type: Output
 %-------------------------------------------------------------------------%
 Type: Input
 %-------------------------------------------------------------------------%
-DuckDBQuery[db, "
+Query["
 INSERT INTO 
   users (id, name, age) 
 VALUES 
   (1, 'kirill', 33),
   (2, 'ivan', 31),
-  (3, 'leonid', 18);"]
+  (3, 'leonid', 18);"] @ db
 
 %-------------------------------------------------------------------------%
 Type: Output
@@ -116,21 +116,80 @@ Type: Output
 %-------------------------------------------------------------------------%
 Type: Input
 %-------------------------------------------------------------------------%
-Transpose @ Dataset @ DuckDBQuery[db, "SELECT * FROM users;"]
+Transpose @ Dataset @ Query["SELECT * FROM users;"] @ db
 
 %-------------------------------------------------------------------------%
 Type: Output
 %-------------------------------------------------------------------------%
-(*VB[*)(FrontEndRef["c0f14463-8914-46e7-9403-dc2597affb18"])(*,*)(*"1:eJxTTMoPSmNkYGAoZgESHvk5KRCeEJBwK8rPK3HNS3GtSE0uLUlMykkNVgEKJxukGZqYmBnrWlgamuiamKWa61qaGBjrpiQbmVqaJ6alJRlaAAB0cBUg"*)(*]VB*)
+(*VB[*)(FrontEndRef["dd1cb40b-2c9e-4def-9f28-42737c34d2f3"])(*,*)(*"1:eJxTTMoPSmNkYGAoZgESHvk5KRCeEJBwK8rPK3HNS3GtSE0uLUlMykkNVgEKp6QYJieZGCTpGiVbpuqapKSm6VqmGVnomhiZG5snG5ukGKUZAwCT6BYG"*)(*]VB*)
+
+%-------------------------------------------------------------------------%
+Props:
+  Hidden: true
+Type: Input
+%-------------------------------------------------------------------------%
+.md
+## CSV as table
+
+%-------------------------------------------------------------------------%
+Display: markdown
+Type: Output
+%-------------------------------------------------------------------------%
+## CSV as table
+
+%-------------------------------------------------------------------------%
+Type: Input
+%-------------------------------------------------------------------------%
+csv = FileNameJoin[{$HomeDirectory, "Downloads", "stars type.csv"}]
+
+%-------------------------------------------------------------------------%
+Type: Output
+%-------------------------------------------------------------------------%
+"/home/kirill/Downloads/stars type.csv"
+
+%-------------------------------------------------------------------------%
+Type: Input
+%-------------------------------------------------------------------------%
+query = Query[StringTemplate["SELECT * FROM read_csv('`1`')"][csv]]
+
+%-------------------------------------------------------------------------%
+Type: Output
+%-------------------------------------------------------------------------%
+Query["SELECT * FROM read_csv('/home/kirill/Downloads/stars type.csv')"]
+
+%-------------------------------------------------------------------------%
+Type: Input
+%-------------------------------------------------------------------------%
+Transpose @ Dataset @ DeleteCases[query @ db, Null]
+
+%-------------------------------------------------------------------------%
+Type: Output
+%-------------------------------------------------------------------------%
+(*VB[*)(FrontEndRef["95c68772-2d0d-4f37-95e9-55efbd90c504"])(*,*)(*"1:eJxTTMoPSmNkYGAoZgESHvk5KRCeEJBwK8rPK3HNS3GtSE0uLUlMykkNVgEKW5omm1mYmxvpGqUYpOiapBmb61qaplrqmpqmpiWlWBokmxqYAAB7cxVc"*)(*]VB*)
 
 %------------------------------%EndOfCells%-------------------------------%
 
 
 
 %--------------------------------%Objects%--------------------------------%
-Key: c0f14463-8914-46e7-9403-dc2597affb18
+Key: 48
+%-------------------------------------------------------------------------%
+<|"Public" -> Hold[EditorView["0", "ReadOnly" -> True, "Selectable" -> False]]|>
+
+%-------------------------------------------------------------------------%
+Key: dd1cb40b-2c9e-4def-9f28-42737c34d2f3
 %-------------------------------------------------------------------------%
 <|"Public" -> Hold[Dataset[{Association["id" -> 1, "name" -> "kirill", "age" -> 33], Association["id" -> 2, "name" -> "ivan", "age" -> 31], Association["id" -> 3, "name" -> "leonid", "age" -> 18]}, TypeSystem`Vector[TypeSystem`Struct[{"id", "name", "age"}, {TypeSystem`Atom[Integer], TypeSystem`Atom[String], TypeSystem`Atom[Integer]}], 3], Association[]]]|>
+
+%-------------------------------------------------------------------------%
+Key: 990429a4-510d-4ae4-880c-8770cc45920e
+%-------------------------------------------------------------------------%
+<|"Public" -> Hold[Dataset[Association["Temperature (K)" -> {3068, 3042, 2600, 2800, 1939, 2840, 2637, 2600, 2650, 2700, 3600, 3129, 3134, 3628, 2650, 3340, 2799, 3692, 3192, 3441, 25000, 7740, 7220, 8500, 16500, 12990, 8570, 7700, 11790, 7230, 39000, 30000, 15276, 9700, 5800, 8052, 6757, 6380, 5936, 5587, 3826, 3365, 3270, 3200, 3008, 3600, 3575, 3574, 3625, 33750, 3490, 3750, 3834, 3749, 3650, 3450, 3660, 3450, 3752, 3535, 3341, 3432, 2983, 2835, 2935, 3295, 2945, 2817, 2774, 2871, 3345, 3607, 3304, 3150, 3550, 3180, 2890, 3342, 2621, 3158, 7100, 10574, 8930, 17200, 14100, 9675, 12010, 10980, 13720, 19860, 5300, 4526, 4077, 4980, 9030, 11250, 5112, 7720, 12098, 36108, 33300, 40000, 23000, 17120, 11096, 14245, 24630, 12893, 24345, 33421, 3459, 3605, 3615, 3399, 3610, 3553, 4015, 3625, 6850, 3780, 3323, 3531, 3218, 3146, 3511, 3225, 2935, 2861, 2856, 2731, 3095, 3607, 3100, 2989, 3542, 3243, 3091, 3598, 3324, 3541, 13420, 21020, 18290, 14520, 11900, 8924, 12912, 14732, 7723, 12984, 29560, 8945, 14060, 16390, 25070, 28700, 26140, 20120, 13023, 37800, 25390, 11567, 12675, 5752, 8927, 7282, 19923, 26373, 17383, 9373, 3570, 3500, 4287, 26000, 3600, 3614, 18000, 11000, 12100, 24490, 2831, 2914, 3419, 3218, 3453, 2889, 2968, 3484, 2778, 3523, 3462, 3257, 2994, 3212, 3523, 3598, 3142, 3496, 3324, 3463, 16790, 15680, 14982, 13340, 18340, 19920, 24020, 23092, 17920, 19360, 22350, 10012, 13089, 22012, 34190, 32460, 9320, 19400, 17140, 8250, 23678, 12749, 9383, 23440, 16787, 18734, 9892, 10930, 23095, 21738, 24145, 38234, 32489, 27739, 21904, 38940, 30839, 8829, 9235, 37882}, "Luminosity(L/Lo)" -> Null, "Radius(R/Ro)" -> Null, "Absolute magnitude(Mv)" -> Null, "Star type" -> {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}, "Star color" -> {"Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Blue White", "White", "White", "White", "Blue White", "Yellowish White", "Blue white", "Yellowish White", "Yellowish White", "Pale yellow orange", "Blue", "Blue-white", "Blue-white", "Whitish", "yellow-white", "Whitish", "yellow-white", "yellow-white", "yellow-white", "yellow-white", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Blue", "Red", "Red", "Red", "Orange", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "White-Yellow", "White", "white", "Blue White", "Blue White", "Blue White", "Blue White", "Blue White", "white", "Blue ", "yellow-white", "yellowish", "yellowish", "Yellowish", "Blue-white", "Blue-white", "Orange-Red", "yellow-white", "Blue-white", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Blue White", "Blue", "Blue", "Blue White", "Blue white ", "Blue white", "Blue white", "white", "White", "Blue White", "Blue-white", "Blue-White", "Blue-white", "Blue-white", "Blue-white", "Blue-white", "Blue-white", "Blue-white", "Blue-white", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Red", "Red", "Orange", "Blue", "Red", "Red", "Blue", "Blue-white", "Blue-white", "Blue-white", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Red", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue-white", "Blue-white", "Blue-white", "Blue-white", "Blue", "Blue", "Blue-white", "Blue-white", "Blue-white", "yellow-white", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue", "Blue-white", "Blue", "Blue", "Blue-white", "Blue-white", "Blue", "Blue", "White", "White", "Blue"}, "Spectral Class" -> {"M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "B", "A", "F", "A", "B", "F", "A", "F", "F", "F", "O", "B", "B", "B", "F", "A", "F", "F", "F", "F", "M", "M", "M", "M", "M", "M", "M", "M", "M", "B", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "F", "F", "A", "B", "B", "A", "B", "B", "F", "B", "F", "K", "K", "K", "A", "A", "K", "F", "A", "O", "B", "O", "O", "O", "O", "O", "O", "O", "O", "O", "M", "M", "M", "M", "M", "M", "K", "M", "G", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "B", "B", "B", "B", "B", "A", "B", "F", "A", "B", "B", "A", "A", "B", "B", "B", "B", "B", "A", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "M", "M", "K", "B", "M", "M", "O", "B", "B", "B", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "M", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "A", "A", "B", "O", "O", "A", "B", "B", "F", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "B", "O", "O", "B", "B", "O", "O", "A", "A", "O"}], TypeSystem`Struct[{"Temperature (K)", "Luminosity(L/Lo)", "Radius(R/Ro)", "Absolute magnitude(Mv)", "Star type", "Star color", "Spectral Class"}, {TypeSystem`Vector[TypeSystem`Atom[Integer], 240], TypeSystem`AnyType, TypeSystem`AnyType, TypeSystem`AnyType, TypeSystem`Vector[TypeSystem`Atom[Integer], 240], TypeSystem`Vector[TypeSystem`Atom[String], 240], TypeSystem`Vector[TypeSystem`Atom[String], 240]}], Association[]]]|>
+
+%-------------------------------------------------------------------------%
+Key: 95c68772-2d0d-4f37-95e9-55efbd90c504
+%-------------------------------------------------------------------------%
+<|"Public" -> Hold[CoffeeLiqueur`Extensions`FrontendObject`Internal`Compressed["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", {"ExpressionJSON", "ZLIB"}]]|>
 
 %-----------------------------%EndOfObjects%------------------------------%
 
