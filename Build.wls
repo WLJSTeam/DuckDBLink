@@ -20,7 +20,7 @@ $downloadURL = Switch[$OperatingSystem,
 ];
 
 
-If[Length[FileNames[{"*.dll", "*.lib", "*.dylib"}, {$librariesDirectory}]] == 0,
+If[Length[FileNames[{"*.dll", "*.lib", "*.dylib", "*.so"}, {$librariesDirectory}]] == 0,
     $duckDbArchive =
     URLDownload[
         $downloadURL,
@@ -94,7 +94,11 @@ CreateLibrary @@ {$sourceFiles, lib,
     "ShellCommandFunction" -> Print,
     "ShellOutputFunction" -> Print,
     "SystemCompileOptions" -> "/Ox /GL /MT",
-    "LinkerOptions" -> If[$OperatingSystem === "MacOSX", {"-rpath", "@loader_path/"}, {}],
+    "LinkerOptions" -> Switch[$OperatingSystem,
+        "MacOSX", {"-rpath", "@loader_path/"}, 
+        "Unix", {"-rpath", "$ORIGIN"},
+        "Windows", {}
+    ],
     "IncludeDirectories" -> {$librariesDirectory, $sourceDirectory},
     "LibraryDirectories" -> {$targetDirectory},
     "Libraries" -> $libraryNames

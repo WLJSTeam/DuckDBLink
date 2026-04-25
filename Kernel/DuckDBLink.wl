@@ -6,10 +6,6 @@ BeginPackage["WLJS`DuckDBLink`", {
 }];
 
 
-$DuckDBLibrary::usage =
-"$DuckDBLibrary";
-
-
 DuckDB::usage =
 "DuckDB[\"file.db\"] -> DuckDB[<||>]";
 
@@ -110,7 +106,22 @@ $libraryLinkVersion =
 LibraryVersionInformation[FindLibrary["demo"]]["WolframLibraryVersion"];
 
 
-$DuckDBLibrary =
+$dblibName = If[$OperatingSystem === "Windows", "duckdb", "libduckdb"]
+
+
+$dblib = 
+FileNameJoin[{
+    $directory,
+    "LibraryResources",
+    $SystemID <> "-v" <> ToString[$libraryLinkVersion],
+    $dblibName <> "." <> Internal`DynamicLibraryExtension[]
+}];
+
+
+LibraryLoad[$dblib];
+
+
+$library =
 FileNameJoin[{
     $directory,
     "LibraryResources",
@@ -119,62 +130,57 @@ FileNameJoin[{
 }];
 
 
-If[$OperatingSystem === "Windows",
-    SetEnvironment["PATH" -> DirectoryName[$DuckDBLibrary] <> ";" <> Environment["PATH"]]
-];
-
-
 duckDbOpen =
-LibraryFunctionLoad[$DuckDBLibrary, "duckDbOpen", {String}, Integer];
+LibraryFunctionLoad[$library, "duckDbOpen", {String}, Integer];
 
 
 duckDbConnect =
-LibraryFunctionLoad[$DuckDBLibrary, "duckDbConnect", {Integer}, Integer];
+LibraryFunctionLoad[$library, "duckDbConnect", {Integer}, Integer];
 
 
 duckDbQuery =
-LibraryFunctionLoad[$DuckDBLibrary, "duckDbQuery", {Integer, String}, Integer];
+LibraryFunctionLoad[$library, "duckDbQuery", {Integer, String}, Integer];
 
 
 duckDbDestroyResult =
-LibraryFunctionLoad[$DuckDBLibrary, "duckDbDestroyResult", {Integer}, "Void"];
+LibraryFunctionLoad[$library, "duckDbDestroyResult", {Integer}, "Void"];
 
 
 duckDbResultQ =
-LibraryFunctionLoad[$DuckDBLibrary, "duckDbResultQ", {Integer}, True|False];
+LibraryFunctionLoad[$library, "duckDbResultQ", {Integer}, True|False];
 
 
 duckDbResultDimension =
-LibraryFunctionLoad[$DuckDBLibrary, "duckDbResultDimension", {Integer}, {Integer, 1}];
+LibraryFunctionLoad[$library, "duckDbResultDimension", {Integer}, {Integer, 1}];
 
 
 duckDbResultColumnTypes =
-LibraryFunctionLoad[$DuckDBLibrary, "duckDbResultColumnTypes", {Integer}, {Integer, 1}];
+LibraryFunctionLoad[$library, "duckDbResultColumnTypes", {Integer}, {Integer, 1}];
 
 
 duckDbResultColumnNames =
-LibraryFunctionLoad[$DuckDBLibrary, "duckDbResultColumnNames", {Integer}, Integer];
+LibraryFunctionLoad[$library, "duckDbResultColumnNames", {Integer}, Integer];
 
 
 duckDbGetStringColumn =
-LibraryFunctionLoad[$DuckDBLibrary, "duckDbGetStringColumn", {Integer, Integer}, Integer];
+LibraryFunctionLoad[$library, "duckDbGetStringColumn", {Integer, Integer}, Integer];
 
 
 duckDbGetNumericColumn =
-LibraryFunctionLoad[$DuckDBLibrary, "duckDbGetNumericColumn", {Integer, Integer}, LibraryDataType[NumericArray]];
+LibraryFunctionLoad[$library, "duckDbGetNumericColumn", {Integer, Integer}, LibraryDataType[NumericArray]];
 
 
 
 getStringListData =
-LibraryFunctionLoad[$DuckDBLibrary, "getStringListData", {Integer}, String];
+LibraryFunctionLoad[$library, "getStringListData", {Integer}, String];
 
 
 getStringListOffsets =
-LibraryFunctionLoad[$DuckDBLibrary, "getStringListOffsets", {Integer}, {Integer, 2}];
+LibraryFunctionLoad[$library, "getStringListOffsets", {Integer}, {Integer, 2}];
 
 
 freeStringList =
-LibraryFunctionLoad[$DuckDBLibrary, "freeStringList", {Integer}, "Void"];
+LibraryFunctionLoad[$library, "freeStringList", {Integer}, "Void"];
 
 
 End[];
