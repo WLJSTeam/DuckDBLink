@@ -300,6 +300,8 @@ DLLEXPORT int duckDbGetNumericColumn(WolframLibraryData libData, mint Argc, MArg
         case DUCKDB_TYPE_USMALLINT: numericType = MNumericArray_Type_UBit16; break;
         case DUCKDB_TYPE_UINTEGER:  numericType = MNumericArray_Type_UBit32; break;
         case DUCKDB_TYPE_UBIGINT:   numericType = MNumericArray_Type_UBit64; break;
+        case DUCKDB_TYPE_FLOAT:     numericType = MNumericArray_Type_Real32; break;
+        case DUCKDB_TYPE_DOUBLE:    numericType = MNumericArray_Type_Real64; break;
         default: return LIBRARY_FUNCTION_ERROR;
     }
 
@@ -326,6 +328,8 @@ DLLEXPORT int duckDbGetNumericColumn(WolframLibraryData libData, mint Argc, MArg
                 case DUCKDB_TYPE_USMALLINT: ((uint16_t*)dest)[row] = 0; break;
                 case DUCKDB_TYPE_UINTEGER:  ((uint32_t*)dest)[row] = 0; break;
                 case DUCKDB_TYPE_UBIGINT:   ((uint64_t*)dest)[row] = 0; break;
+                case DUCKDB_TYPE_FLOAT:     ((float*)dest)[row] = 0.0f; break;
+                case DUCKDB_TYPE_DOUBLE:    ((double*)dest)[row] = 0.0; break;
             }
         } else {
             switch(col_type) {
@@ -337,6 +341,8 @@ DLLEXPORT int duckDbGetNumericColumn(WolframLibraryData libData, mint Argc, MArg
                 case DUCKDB_TYPE_USMALLINT: ((uint16_t*)dest)[row] = duckdb_value_uint16(result, col_idx, row); break;
                 case DUCKDB_TYPE_UINTEGER:  ((uint32_t*)dest)[row] = duckdb_value_uint32(result, col_idx, row); break;
                 case DUCKDB_TYPE_UBIGINT:   ((uint64_t*)dest)[row] = duckdb_value_uint64(result, col_idx, row); break;
+                case DUCKDB_TYPE_FLOAT:     ((float*)dest)[row] = duckdb_value_float(result, col_idx, row); break;
+                case DUCKDB_TYPE_DOUBLE:    ((double*)dest)[row] = duckdb_value_double(result, col_idx, row); break;
             }
         }
     }

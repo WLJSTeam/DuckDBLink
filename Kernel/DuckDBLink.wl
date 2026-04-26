@@ -47,7 +47,7 @@ With[{
 getColumn[result_Integer, index_Integer, type_String] :=
 Switch[type,
     "BLOB" | "VARCHAR", getStringList[duckDbGetStringColumn[result, index]],
-    "TINYINT" | "SMALLINT" | "INTEGER" | "BIGINT" | "UTINYINT" | "USMALLINT" | "UINTEGER" | "UBIGINT", Normal[duckDbGetNumericColumn[result, index]],
+    "TINYINT" | "SMALLINT" | "INTEGER" | "BIGINT" | "UTINYINT" | "USMALLINT" | "UINTEGER" | "UBIGINT" | "FLOAT" | "DOUBLE", Normal[duckDbGetNumericColumn[result, index]],
     _, Null
 ];
 
@@ -94,7 +94,9 @@ $numericArrayTypes = <|
     "UTINYINT" -> 2,
     "USMALLINT" -> 4,
     "UINTEGER" -> 6,
-    "UBIGINT" -> 8
+    "UBIGINT" -> 8,
+    "FLOAT" -> "Real32",
+    "DOUBLE" -> "Real64"
 |>;
 
 
