@@ -38,9 +38,10 @@ With[{connection = db["Connection"]},
 convertResultToTable[result_Integer] :=
 With[{
     columnTypes = duckDbResultColumnTypes[result] /. $duckDbTypes,
-    columnNames = getStringList[duckDbResultColumnNames[result]]
+    columnNames = getStringList[duckDbResultColumnNames[result]],
+    dimensions = duckDbResultDimension[result]
 },
-    <|MapIndexed[columnNames[[#2[[1]]]] -> getColumn[result, #2[[1]] - 1, #1]&, columnTypes]|>
+    <|MapIndexed[columnNames[[#2[[1]]]] -> If[dimensions[[1]] > 0, getColumn[result, #2[[1]] - 1, #1], {}]&, columnTypes]|>
 ];
 
 
