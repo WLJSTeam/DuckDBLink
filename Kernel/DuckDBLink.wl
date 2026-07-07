@@ -211,7 +211,7 @@ LibraryFunctionLoad[$library, "duckDbResultColumnTypes", {Integer}, {Integer, 1}
 
 
 duckDbResultColumnNames::usage =
-"duckDbResultColumnNames[res] -> (mint.";
+"duckDbResultColumnNames[res] -> names.";
 
 
 duckDbResultColumnNames =
@@ -219,7 +219,7 @@ LibraryFunctionLoad[$library, "duckDbResultColumnNames", {Integer}, Integer];
 
 
 duckDbGetStringColumn::usage =
-"duckDbGetStringColumn[res, colIdx] -> (mint.";
+"duckDbGetStringColumn[res, colIdx] -> stringList.";
 
 
 duckDbGetStringColumn =
@@ -231,7 +231,7 @@ duckDbGetNumericColumn::usage =
 
 
 duckDbGetNumericColumn =
-LibraryFunctionLoad[$library, "duckDbGetNumericColumn", {Integer, Integer}, "ByteArray"];
+LibraryFunctionLoad[$library, "duckDbGetNumericColumn", {Integer, Integer}, LibraryDataType[NumericArray]];
 
 
 End[];

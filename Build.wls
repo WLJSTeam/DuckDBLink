@@ -170,7 +170,7 @@ Module[{$name, $argTypes, $argNames, $argNumbers, $argLines, $resultLines},
             "Real" -> Real,
             "Boolean" -> Boolean,
             "Complex" -> Complex,
-            "MNumericArray" -> LibraryDataType[NumiricArray],
+            "MNumericArray" -> LibraryDataType[NumericArray],
             "MTensor" -> {Integer, 1}
         })][[1]],
         $resultType = "\"Void\""
@@ -184,7 +184,7 @@ Module[{$name, $argTypes, $argNames, $argNumbers, $argLines, $resultLines},
 
     $resultName = If[$resultType === "\"Void\"",
         "",
-        StringCases[$resultLines[[-1]], Shortest["MArgument_set" ~~ __ ~~ "(Res," ~~ name__ ~~ ")"] :>
+        StringCases[$resultLines[[-1]], Shortest["MArgument_set" ~~ __ ~~ "(Res," ~~ ___ ~~ name: Longest[LetterCharacter..] ~~ ");"] :>
             snakeToCamelCase[StringTrim[name]]][[1]]
     ];
 
