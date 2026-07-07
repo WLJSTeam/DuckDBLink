@@ -170,7 +170,7 @@ Module[{$name, $argTypes, $argNames, $argNumbers, $argLines, $resultLines},
             "Real" -> Real,
             "Boolean" -> Boolean,
             "Complex" -> Complex,
-            "MNumericArray" -> "\"ByteArray\"",
+            "MNumericArray" -> LibraryDataType[NumiricArray],
             "MTensor" -> {Integer, 1}
         })][[1]],
         $resultType = "\"Void\""
