@@ -21,7 +21,7 @@ DuckDB[file_String: ":memory:"] :=
 With[{
     path = If[file === ":memory:", file, AbsoluteFileName[file]]}, {
     database = duckDbOpen[path]}, {
-    connection = duckDbConnect[database]}, 
+    connection = duckDbConnect[database]},
     DuckDB[<|"Path" -> path, "Database" -> database, "Connection" -> connection|>]
 ];
 
@@ -107,13 +107,30 @@ DirectoryName[$InputFileName, 2];
 
 
 $libraryLinkVersion =
-LibraryVersionInformation[FindLibrary["demo"]]["WolframLibraryVersion"];
+Which[
+    $VersionNumber >= 14.3,
+        8,
+    $VersionNumber >= 13.1,
+        7,
+    $VersionNumber >= 12.1,
+        6,
+    $VersionNumber >= 12.0,
+        5,
+    $VersionNumber >= 11.2,
+        4,
+    $VersionNumber >= 10.0,
+        3,
+    $VersionNumber >= 9.0,
+        2,
+    True,
+        1
+];
 
 
 $dblibName = If[$OperatingSystem === "Windows", "duckdb", "libduckdb"]
 
 
-$dblib = 
+$dblib =
 FileNameJoin[{
     $directory,
     "LibraryResources",
@@ -134,57 +151,87 @@ FileNameJoin[{
 }];
 
 
+(* :LibraryLoad: *)
+
+
+duckDbOpen::usage =
+"duckDbOpen[path] -> dbptr.";
+
+
 duckDbOpen =
 LibraryFunctionLoad[$library, "duckDbOpen", {String}, Integer];
+
+
+duckDbConnect::usage =
+"duckDbConnect[db] -> connptr.";
 
 
 duckDbConnect =
 LibraryFunctionLoad[$library, "duckDbConnect", {Integer}, Integer];
 
 
+duckDbQuery::usage =
+"duckDbQuery[conn, sql] -> resptr.";
+
+
 duckDbQuery =
 LibraryFunctionLoad[$library, "duckDbQuery", {Integer, String}, Integer];
+
+
+duckDbDestroyResult::usage =
+"duckDbDestroyResult[res].";
 
 
 duckDbDestroyResult =
 LibraryFunctionLoad[$library, "duckDbDestroyResult", {Integer}, "Void"];
 
 
+duckDbResultQ::usage =
+"duckDbResultQ[res] -> resultQ.";
+
+
 duckDbResultQ =
-LibraryFunctionLoad[$library, "duckDbResultQ", {Integer}, True|False];
+LibraryFunctionLoad[$library, "duckDbResultQ", {Integer}, Boolean];
+
+
+duckDbResultDimension::usage =
+"duckDbResultDimension[res] -> dimension.";
 
 
 duckDbResultDimension =
 LibraryFunctionLoad[$library, "duckDbResultDimension", {Integer}, {Integer, 1}];
 
 
+duckDbResultColumnTypes::usage =
+"duckDbResultColumnTypes[res] -> types.";
+
+
 duckDbResultColumnTypes =
 LibraryFunctionLoad[$library, "duckDbResultColumnTypes", {Integer}, {Integer, 1}];
+
+
+duckDbResultColumnNames::usage =
+"duckDbResultColumnNames[res] -> (mint.";
 
 
 duckDbResultColumnNames =
 LibraryFunctionLoad[$library, "duckDbResultColumnNames", {Integer}, Integer];
 
 
+duckDbGetStringColumn::usage =
+"duckDbGetStringColumn[res, colIdx] -> (mint.";
+
+
 duckDbGetStringColumn =
 LibraryFunctionLoad[$library, "duckDbGetStringColumn", {Integer, Integer}, Integer];
 
 
+duckDbGetNumericColumn::usage =
+"duckDbGetNumericColumn[res, colIdx] -> numericArray.";
+
+
 duckDbGetNumericColumn =
-LibraryFunctionLoad[$library, "duckDbGetNumericColumn", {Integer, Integer}, LibraryDataType[NumericArray]];
-
-
-
-getStringListData =
-LibraryFunctionLoad[$library, "getStringListData", {Integer}, String];
-
-
-getStringListOffsets =
-LibraryFunctionLoad[$library, "getStringListOffsets", {Integer}, {Integer, 2}];
-
-
-freeStringList =
-LibraryFunctionLoad[$library, "freeStringList", {Integer}, "Void"];
+LibraryFunctionLoad[$library, "duckDbGetNumericColumn", {Integer, Integer}, "ByteArray"];
 
 
 End[];

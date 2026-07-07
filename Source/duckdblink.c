@@ -1,19 +1,27 @@
 #include "stringlist.h"
 #include "duckdblink.h"
 
-DLLEXPORT mint WolframLibrary_getVersion( ) {
+
+DLLEXPORT mint WolframLibrary_getVersion( )
+{
     return WolframLibraryVersion;
 }
 
-DLLEXPORT int WolframLibrary_initialize(WolframLibraryData libData) {
+
+DLLEXPORT int WolframLibrary_initialize(WolframLibraryData libData)
+{
     return 0;
 }
 
-DLLEXPORT void WolframLibrary_uninitialize(WolframLibraryData libData) {
+
+DLLEXPORT void WolframLibrary_uninitialize(WolframLibraryData libData)
+{
     return;
 }
 
-DLLEXPORT int duckDbOpen(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+
+DLLEXPORT int duckDbOpen(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
+{
     if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
 
     char* path = MArgument_getUTF8String(Args[0]);
@@ -31,7 +39,9 @@ DLLEXPORT int duckDbOpen(WolframLibraryData libData, mint Argc, MArgument* Args,
     return LIBRARY_NO_ERROR;
 }
 
-DLLEXPORT int duckDbConnect(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+
+DLLEXPORT int duckDbConnect(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
+{
     if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
 
     duckdb_database db = (duckdb_database)MArgument_getInteger(Args[0]);
@@ -46,7 +56,9 @@ DLLEXPORT int duckDbConnect(WolframLibraryData libData, mint Argc, MArgument* Ar
     return LIBRARY_NO_ERROR;
 }
 
-DLLEXPORT int duckDbQuery(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+
+DLLEXPORT int duckDbQuery(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
+{
     if (Argc != 2) return LIBRARY_FUNCTION_ERROR;
 
     duckdb_connection conn = (duckdb_connection)MArgument_getInteger(Args[0]);
@@ -78,7 +90,9 @@ DLLEXPORT int duckDbQuery(WolframLibraryData libData, mint Argc, MArgument* Args
     return LIBRARY_NO_ERROR;
 }
 
-DLLEXPORT int duckDbDestroyResult(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+
+DLLEXPORT int duckDbDestroyResult(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
+{
     if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
 
     DuckDBResult res = (DuckDBResult)MArgument_getInteger(Args[0]);
@@ -94,7 +108,9 @@ DLLEXPORT int duckDbDestroyResult(WolframLibraryData libData, mint Argc, MArgume
     return LIBRARY_NO_ERROR;
 }
 
-DLLEXPORT int duckDbResultQ(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+
+DLLEXPORT int duckDbResultQ(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
+{
     if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
 
     DuckDBResult res = (DuckDBResult)MArgument_getInteger(Args[0]);
@@ -114,7 +130,9 @@ DLLEXPORT int duckDbResultQ(WolframLibraryData libData, mint Argc, MArgument* Ar
     return LIBRARY_NO_ERROR;
 }
 
-DLLEXPORT int duckDbResultDimension(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+
+DLLEXPORT int duckDbResultDimension(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
+{
     if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
 
     DuckDBResult res = (DuckDBResult)MArgument_getInteger(Args[0]);
@@ -139,7 +157,9 @@ DLLEXPORT int duckDbResultDimension(WolframLibraryData libData, mint Argc, MArgu
     return LIBRARY_NO_ERROR;
 }
 
-DLLEXPORT int duckDbResultColumnTypes(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+
+DLLEXPORT int duckDbResultColumnTypes(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
+{
     if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
 
     DuckDBResult res = (DuckDBResult)MArgument_getInteger(Args[0]);
@@ -165,7 +185,9 @@ DLLEXPORT int duckDbResultColumnTypes(WolframLibraryData libData, mint Argc, MAr
     return LIBRARY_NO_ERROR;
 }
 
-DLLEXPORT int duckDbResultColumnNames(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+
+DLLEXPORT int duckDbResultColumnNames(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
+{
     if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
 
     DuckDBResult res = (DuckDBResult)MArgument_getInteger(Args[0]);
@@ -218,7 +240,9 @@ DLLEXPORT int duckDbResultColumnNames(WolframLibraryData libData, mint Argc, MAr
     return LIBRARY_NO_ERROR;
 }
 
-DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+
+DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
+{
     if (Argc != 2) return LIBRARY_FUNCTION_ERROR;
 
     DuckDBResult res = (DuckDBResult)MArgument_getInteger(Args[0]);
@@ -276,7 +300,9 @@ DLLEXPORT int duckDbGetStringColumn(WolframLibraryData libData, mint Argc, MArgu
     return LIBRARY_NO_ERROR;
 }
 
-DLLEXPORT int duckDbGetNumericColumn(WolframLibraryData libData, mint Argc, MArgument* Args, MArgument Res) {
+
+DLLEXPORT int duckDbGetNumericColumn(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
+{
     if (Argc != 2) return LIBRARY_FUNCTION_ERROR;
 
     DuckDBResult res = (DuckDBResult)MArgument_getInteger(Args[0]);
