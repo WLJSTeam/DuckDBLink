@@ -91,6 +91,47 @@ DLLEXPORT int duckDbQuery(WolframLibraryData libData, mint Argc, MArgument *Args
 }
 
 
+DLLEXPORT int duckDbGetResultChunkCount(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
+{
+    if (Argc != 1) return LIBRARY_FUNCTION_ERROR;
+
+    DuckDBResult res = (DuckDBResult)MArgument_getInteger(Args[0]);
+    if (!res->alive) {
+        return LIBRARY_FUNCTION_ERROR;
+    }
+
+    idx_t count = duckdb_result_chunk_count(*res->result);
+    if (count == 0) {
+        return LIBRARY_FUNCTION_ERROR;
+    }
+
+    MArgument_setInteger(Res, (mint)count);
+    return LIBRARY_NO_ERROR;
+}
+
+
+DLLEXPORT int duckDbGetResultChunk(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
+{
+    if (Argc != 2) return LIBRARY_FUNCTION_ERROR;
+
+    DuckDBResult res = (DuckDBResult)MArgument_getInteger(Args[0]);
+    if (!res->alive) {
+        return LIBRARY_FUNCTION_ERROR;
+    }
+    idx_t chunk_idx = (idx_t)MArgument_getInteger(Args[1]);
+
+    duckdb_result *result = res->result;
+
+    duckdb_data_chunk *chunk = duckdb_result_get_chunk(*result, chunk_idx);
+    if (!chunk) {
+        return LIBRARY_MEMORY_ERROR;
+    }
+
+    MArgument_setInteger(Res, (mint)(uintptr_t)chunk);
+    return LIBRARY_NO_ERROR;
+}
+
+
 DLLEXPORT int duckDbDestroyResult(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res)
 {
     if (Argc != 1) return LIBRARY_FUNCTION_ERROR;

@@ -178,6 +178,22 @@ duckDbQuery =
 LibraryFunctionLoad[$library, "duckDbQuery", {Integer, String}, Integer];
 
 
+duckDbGetResultChunkCount::usage =
+"duckDbGetResultChunkCount[res] -> count.";
+
+
+duckDbGetResultChunkCount =
+LibraryFunctionLoad[$library, "duckDbGetResultChunkCount", {Integer}, Integer];
+
+
+duckDbGetResultChunk::usage =
+"duckDbGetResultChunk[res, chunkIdx] -> chunk.";
+
+
+duckDbGetResultChunk =
+LibraryFunctionLoad[$library, "duckDbGetResultChunk", {Integer, Integer}, Integer];
+
+
 duckDbDestroyResult::usage =
 "duckDbDestroyResult[res].";
 
